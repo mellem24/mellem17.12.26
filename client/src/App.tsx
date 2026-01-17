@@ -38,9 +38,14 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: any
     // Better to return the Register component directly if path matches, but here we are inside a Route handler
     // If we are already on /register, don't redirect
     if (window.location.pathname !== "/register") {
-        setLocation("/register");
-        return null;
+       // Avoid loop
+       setTimeout(() => setLocation("/register"), 0);
+       return null;
     }
+    // Allow rendering if we are at register, but we are inside ProtectedRoute, which wraps Component.
+    // However, Register route is defined outside ProtectedRoute in Router() below.
+    // If we are here, it means we are trying to render a Protected Component but have no profile.
+    // So we should just redirect.
   }
 
   if (profile && profile.status === "pending" && window.location.pathname !== "/register") {

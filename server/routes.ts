@@ -20,7 +20,7 @@ export async function registerRoutes(
   // === Profiles ===
   app.get(api.profiles.current.path, isAuthenticated, async (req: any, res) => {
     const userId = req.user.claims.sub;
-    constprofile = await storage.getProfile(userId);
+    const profile = await storage.getProfile(userId);
     if (!profile) return res.json(null); // Return null if not registered yet
     res.json(profile);
   });
