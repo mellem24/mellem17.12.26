@@ -19,20 +19,20 @@ export default function Marketplace() {
   const handleAddToCart = (product: any) => {
     addItem(product);
     toast({
-      title: "Added to cart",
-      description: `${product.name} added to your cart.`,
+      title: "Добавлено в корзину",
+      description: `${product.name} добавлен в вашу корзину.`,
     });
   };
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <h1 className="text-3xl font-display font-bold">Marketplace</h1>
+        <h1 className="text-3xl font-display font-bold">Маркетплейс</h1>
         <div className="flex w-full md:w-auto gap-2">
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search products..." 
+              placeholder="Поиск товаров..." 
               className="pl-9"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -47,7 +47,7 @@ export default function Marketplace() {
           onClick={() => setCategory("")}
           className="rounded-full"
         >
-          All
+          Все
         </Button>
         {categories?.map((cat) => (
           <Button 
@@ -78,23 +78,23 @@ export default function Marketplace() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-secondary/30">
-                    No Image
+                    Нет фото
                   </div>
                 )}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                   <Button onClick={() => handleAddToCart(product)} className="rounded-full gap-2">
-                    <ShoppingCart className="w-4 h-4" /> Add to Cart
+                    <ShoppingCart className="w-4 h-4" /> В корзину
                   </Button>
                 </div>
               </div>
               <CardContent className="p-4">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-lg leading-tight line-clamp-1">{product.name}</h3>
-                  <Badge variant="secondary" className="font-mono">${product.price}</Badge>
+                  <Badge variant="secondary" className="font-mono">{product.price} ₽</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground line-clamp-2 h-10 mb-2">{product.description}</p>
                 <div className="text-xs text-muted-foreground font-medium">
-                  Min Order: {product.minOrderQuantity} units
+                  Мин. заказ: {product.minOrderQuantity} шт.
                 </div>
               </CardContent>
             </Card>

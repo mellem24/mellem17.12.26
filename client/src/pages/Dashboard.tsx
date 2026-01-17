@@ -16,15 +16,15 @@ export default function Dashboard() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">
-            Welcome back, {user?.firstName}
+            С возвращением, {user?.firstName}
           </h1>
-          <p className="text-muted-foreground mt-1">Here's what's happening with your business today.</p>
+          <p className="text-muted-foreground mt-1">Вот что происходит с вашим бизнесом сегодня.</p>
         </div>
         
         {profile.role === "buyer" && (
           <Link href="/marketplace">
             <Button size="lg" className="shadow-lg shadow-primary/20">
-              Browse Marketplace
+              Перейти в маркетплейс
             </Button>
           </Link>
         )}
@@ -32,7 +32,7 @@ export default function Dashboard() {
         {profile.role === "supplier" && (
           <Link href="/products">
             <Button size="lg" className="shadow-lg shadow-primary/20">
-              Add New Product
+              Добавить новый товар
             </Button>
           </Link>
         )}
@@ -40,27 +40,27 @@ export default function Dashboard() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard 
-          title="Total Orders" 
+          title="Всего заказов" 
           value="12" 
-          description="+2 from last week" 
+          description="+2 с прошлой недели" 
           icon={ShoppingBag} 
         />
         <StatsCard 
-          title={profile.role === 'supplier' ? "Revenue" : "Spent"} 
-          value="$2,450" 
-          description="+15% from last month" 
+          title={profile.role === 'supplier' ? "Выручка" : "Потрачено"} 
+          value="245 000 ₽" 
+          description="+15% с прошлого месяца" 
           icon={TrendingUp} 
         />
         <StatsCard 
-          title="Active Products" 
+          title="Активные товары" 
           value="8" 
-          description="In stock" 
+          description="В наличии" 
           icon={Package} 
         />
         <StatsCard 
-          title="Pending Actions" 
+          title="Требует внимания" 
           value="3" 
-          description="Requires attention" 
+          description="Ожидают действий" 
           icon={AlertCircle}
           alert 
         />
@@ -69,21 +69,21 @@ export default function Dashboard() {
       <div className="grid md:grid-cols-2 gap-8">
         <Card className="shadow-sm border-border/60">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle>Последняя активность</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
                   <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">
-                    ORD
+                    ЗАK
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-sm">Order #{1000 + i} status updated</p>
-                    <p className="text-xs text-muted-foreground">2 hours ago</p>
+                    <p className="font-medium text-sm">Статус заказа #{1000 + i} обновлен</p>
+                    <p className="text-xs text-muted-foreground">2 часа назад</p>
                   </div>
                   <div className="text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700">
-                    Shipped
+                    Отправлен
                   </div>
                 </div>
               ))}
@@ -93,18 +93,18 @@ export default function Dashboard() {
 
         <Card className="shadow-sm border-border/60 bg-gradient-to-br from-primary/5 to-transparent">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle>Быстрые действия</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             {profile.role === "supplier" ? (
               <>
-                <Button variant="outline" className="justify-start h-12">Update Inventory</Button>
-                <Button variant="outline" className="justify-start h-12">Review Orders</Button>
+                <Button variant="outline" className="justify-start h-12">Обновить остатки</Button>
+                <Button variant="outline" className="justify-start h-12">Проверить заказы</Button>
               </>
             ) : (
               <>
-                <Button variant="outline" className="justify-start h-12">View Order History</Button>
-                <Button variant="outline" className="justify-start h-12">Contact Support</Button>
+                <Button variant="outline" className="justify-start h-12">История заказов</Button>
+                <Button variant="outline" className="justify-start h-12">Связаться с поддержкой</Button>
               </>
             )}
           </CardContent>

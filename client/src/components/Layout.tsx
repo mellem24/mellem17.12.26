@@ -26,37 +26,37 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { 
-      label: "Dashboard", 
+      label: "Дашборд", 
       href: "/", 
       icon: LayoutDashboard,
       show: true 
     },
     { 
-      label: "Marketplace", 
+      label: "Маркетплейс", 
       href: "/marketplace", 
       icon: Store,
       show: profile?.role === "buyer" 
     },
     { 
-      label: "My Products", 
+      label: "Мои товары", 
       href: "/products", 
       icon: Package,
       show: profile?.role === "supplier" 
     },
     { 
-      label: "My Orders", 
+      label: "Мои заказы", 
       href: "/orders", 
       icon: ShoppingBag,
       show: profile?.role !== "admin" 
     },
     { 
-      label: "Profiles", 
+      label: "Профили", 
       href: "/admin/profiles", 
       icon: Users,
       show: profile?.role === "admin" 
     },
     { 
-      label: "All Orders", 
+      label: "Все заказы", 
       href: "/admin/orders", 
       icon: ShoppingBag,
       show: profile?.role === "admin" 
@@ -84,7 +84,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="h-14 flex items-center px-4 mb-6">
             <span className="font-display font-extrabold text-2xl text-primary tracking-tight">Mellem</span>
             <span className="ml-2 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium uppercase">
-              {profile?.role}
+              {profile?.role === 'admin' ? 'Админ' : profile?.role === 'supplier' ? 'Поставщик' : 'Покупатель'}
             </span>
           </div>
 
@@ -113,7 +113,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/cart">
                 <div className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-secondary/50 text-foreground hover:bg-secondary cursor-pointer relative">
                   <ShoppingCart className="w-5 h-5" />
-                  Cart
+                  Корзина
                   {cartTotal > 0 && (
                     <span className="absolute right-4 top-3 w-5 h-5 flex items-center justify-center bg-primary text-white text-xs rounded-full">
                       {cartTotal}
@@ -139,7 +139,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               onClick={() => logout()}
             >
               <LogOut className="w-4 h-4" />
-              Sign Out
+              Выйти
             </Button>
           </div>
         </div>

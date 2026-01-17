@@ -13,7 +13,7 @@ export default function Landing() {
           <div className="flex items-center gap-4">
             <a href="/api/login">
               <Button size="lg" className="font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
-                Sign In / Register
+                Войти / Регистрация
               </Button>
             </a>
           </div>
@@ -26,34 +26,34 @@ export default function Landing() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-enter">
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold text-foreground leading-[1.1]">
-                The Future of <br />
+                Будущее <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
-                  B2B Commerce
+                  B2B торговли
                 </span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                Mellem connects premium suppliers with verified professional buyers. 
-                Streamline your procurement, manage orders, and grow your business securely.
+                Mellem объединяет премиальных поставщиков с проверенными профессиональными покупателями. 
+                Оптимизируйте закупки, управляйте заказами и развивайте свой бизнес безопасно.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <a href="/api/login">
-                  <Button size="xl" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl">
-                    Get Started <ArrowRight className="ml-2 w-5 h-5" />
+                  <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl">
+                    Начать <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </a>
-                <Button variant="outline" size="xl" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl border-2">
-                  View Demo
+                <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl border-2">
+                  Посмотреть демо
                 </Button>
               </div>
               
               <div className="flex items-center gap-6 pt-8 text-sm font-medium text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-primary" />
-                  Verified Partners
+                  Проверенные партнеры
                 </div>
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-primary" />
-                  Smart Analytics
+                  Умная аналитика
                 </div>
               </div>
             </div>
@@ -73,12 +73,12 @@ export default function Landing() {
                 {/* Floating UI Card Element */}
                 <div className="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur-xl p-6 rounded-2xl border border-white/50 shadow-lg">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">JD</div>
+                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">ДП</div>
                     <div>
-                      <div className="font-bold text-gray-900">New Order #4291</div>
-                      <div className="text-sm text-gray-500">Just received from TechCorp Inc.</div>
+                      <div className="font-bold text-gray-900">Новый заказ #4291</div>
+                      <div className="text-sm text-gray-500">Только что получен от ООО "ТехКорп"</div>
                     </div>
-                    <div className="ml-auto font-bold text-primary">$12,450.00</div>
+                    <div className="ml-auto font-bold text-primary">12 450.00 ₽</div>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div className="h-full bg-primary w-3/4 rounded-full" />
@@ -94,15 +94,15 @@ export default function Landing() {
       <section className="bg-gray-50 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-display font-bold mb-4">Built for Professionals</h2>
-            <p className="text-lg text-muted-foreground">Everything you need to manage complex B2B relationships in one intuitive platform.</p>
+            <h2 className="text-3xl font-display font-bold mb-4">Создано для профессионалов</h2>
+            <p className="text-lg text-muted-foreground">Все, что вам нужно для управления сложными B2B отношениями на одной интуитивно понятной платформе.</p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: ShieldCheck, title: "Verified Network", desc: "Access a curated community of vetted suppliers and buyers." },
-              { icon: Truck, title: "Order Tracking", desc: "Real-time updates on fulfillment status and delivery tracking." },
-              { icon: BarChart3, title: "Business Insights", desc: "Detailed reporting on spending, sales performance, and trends." }
+              { icon: ShieldCheck, title: "Проверенная сеть", desc: "Доступ к курируемому сообществу проверенных поставщиков и покупателей." },
+              { icon: Truck, title: "Отслеживание заказов", desc: "Обновления статуса выполнения и отслеживание доставки в реальном времени." },
+              { icon: BarChart3, title: "Бизнес-аналитика", desc: "Детальная отчетность о расходах, показателях продаж и тенденциях." }
             ].map((feature, i) => (
               <div key={i} className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6">
@@ -118,7 +118,7 @@ export default function Landing() {
       
       <footer className="bg-white border-t border-gray-100 py-12">
         <div className="max-w-7xl mx-auto px-4 text-center text-muted-foreground">
-          <p>© 2024 Mellem B2B Marketplace. All rights reserved.</p>
+          <p>© 2024 Mellem B2B Marketplace. Все права защищены.</p>
         </div>
       </footer>
     </div>

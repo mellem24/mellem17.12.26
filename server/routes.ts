@@ -36,7 +36,7 @@ export async function registerRoutes(
         ...input,
         userId: req.user.claims.sub,
         status: "pending", // Default
-      });
+      } as any);
       res.status(201).json(profile);
     } catch (err) {
       handleError(err, res);
@@ -91,7 +91,7 @@ export async function registerRoutes(
       const product = await storage.createProduct({
         ...input,
         supplierId: req.user.claims.sub,
-      });
+      } as any);
       res.status(201).json(product);
     } catch (err) {
       handleError(err, res);
@@ -214,9 +214,9 @@ async function seedDatabase() {
   const categoriesList = await storage.getCategories();
   if (categoriesList.length === 0) {
     console.log("Seeding categories...");
-    await storage.createCategory({ name: "Caskets & Urns", slug: "caskets-urns", description: "High quality wood and metal caskets" });
-    await storage.createCategory({ name: "Ceremonial Services", slug: "services", description: "Transportation, music, and officiants" });
-    await storage.createCategory({ name: "Flowers & Decor", slug: "flowers", description: "Wreaths, bouquets and hall decoration" });
-    await storage.createCategory({ name: "Monuments", slug: "monuments", description: "Granite and marble headstones" });
+    await storage.createCategory({ name: "Гробы и урны", slug: "caskets-urns", description: "Высококачественные деревянные и металлические гробы" });
+    await storage.createCategory({ name: "Церемониальные услуги", slug: "services", description: "Транспортировка, музыка и распорядители" });
+    await storage.createCategory({ name: "Цветы и декор", slug: "flowers", description: "Венки, букеты и оформление зала" });
+    await storage.createCategory({ name: "Памятники", slug: "monuments", description: "Надгробия из гранита и мрамора" });
   }
 }

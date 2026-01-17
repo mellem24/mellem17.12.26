@@ -44,14 +44,14 @@ export default function Register() {
     mutate(data, {
       onSuccess: () => {
         toast({
-          title: "Profile Created",
-          description: "Your account is pending approval.",
+          title: "Профиль создан",
+          description: "Ваш аккаунт ожидает подтверждения.",
         });
         window.location.reload(); // Refresh to catch new profile state
       },
       onError: (error) => {
         toast({
-          title: "Error",
+          title: "Ошибка",
           description: error.message,
           variant: "destructive",
         });
@@ -65,9 +65,9 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <Card className="w-full max-w-lg shadow-2xl border-primary/10">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-3xl font-display text-center text-primary">Complete Your Profile</CardTitle>
+          <CardTitle className="text-3xl font-display text-center text-primary">Заполните профиль</CardTitle>
           <CardDescription className="text-center">
-            Tell us about your business to get started on Mellem.
+            Расскажите нам о вашем бизнесе, чтобы начать работу на Mellem.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -78,16 +78,16 @@ export default function Register() {
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>I want to...</FormLabel>
+                    <FormLabel>Я хочу...</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="h-12 bg-gray-50/50">
-                          <SelectValue placeholder="Select a role" />
+                          <SelectValue placeholder="Выберите роль" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="buyer">Buy Products (Retailer/Agency)</SelectItem>
-                        <SelectItem value="supplier">Sell Products (Supplier/Manufacturer)</SelectItem>
+                        <SelectItem value="buyer">Покупать товары (Ритейлер/Агентство)</SelectItem>
+                        <SelectItem value="supplier">Продавать товары (Поставщик/Производитель)</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -101,9 +101,9 @@ export default function Register() {
                   name="businessName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Name</FormLabel>
+                      <FormLabel>Название компании</FormLabel>
                       <FormControl>
-                        <Input placeholder="Acme Corp" className="h-12 bg-gray-50/50" {...field} />
+                        <Input placeholder="ООО Вектор" className="h-12 bg-gray-50/50" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -116,9 +116,9 @@ export default function Register() {
                     name="tin"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Tax ID (TIN)</FormLabel>
+                        <FormLabel>ИНН</FormLabel>
                         <FormControl>
-                          <Input placeholder="12-3456789" className="h-12 bg-gray-50/50" {...field} />
+                          <Input placeholder="7700000000" className="h-12 bg-gray-50/50" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -129,9 +129,9 @@ export default function Register() {
                     name="contactPhone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
+                        <FormLabel>Номер телефона</FormLabel>
                         <FormControl>
-                          <Input placeholder="+1 (555) 000-0000" className="h-12 bg-gray-50/50" {...field} />
+                          <Input placeholder="+7 (999) 000-0000" className="h-12 bg-gray-50/50" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -144,9 +144,9 @@ export default function Register() {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Address</FormLabel>
+                      <FormLabel>Юридический адрес</FormLabel>
                       <FormControl>
-                        <Input placeholder="123 Market St, Suite 100" className="h-12 bg-gray-50/50" {...field} />
+                        <Input placeholder="г. Москва, ул. Ленина, д. 1" className="h-12 bg-gray-50/50" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,10 +158,10 @@ export default function Register() {
                 {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating Profile...
+                    Создание профиля...
                   </>
                 ) : (
-                  "Create Account"
+                  "Создать аккаунт"
                 )}
               </Button>
             </form>
