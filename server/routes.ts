@@ -181,11 +181,6 @@ export async function registerRoutes(
     const order = await storage.getOrder(orderId);
     if (!order) return res.status(404).json({ message: "Order not found" });
 
-    // Permissions:
-    // Supplier can update their orders.
-    // Buyer can cancel if status is "new".
-    // Admin can do anything.
-    
     if (!profile) return res.status(403).json({ message: "Forbidden" });
 
     let allowed = false;
@@ -197,6 +192,37 @@ export async function registerRoutes(
 
     const updated = await storage.updateOrderStatus(orderId, status);
     res.json(updated);
+  });
+
+  app.post(api.orders.approveDesign.path, isAuthenticated, async (req: any, res) => {
+    const orderId = Number(req.params.id);
+    const order = await storage.getOrder(orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    
+    if (order.buyerId !== req.user.claims.sub) return res.status(403).json({ message: "Only buyer can approve design" });
+
+    const updated = await storage.approveDesign(orderId);
+    res.json(updated);
+  });
+
+  app.post(api.orders.addMessage.path, isAuthenticated, async (req: any, res) => {
+    const orderId = Number(req.params.id);
+    const order = await storage.getOrder(orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    const userId = req.user.claims.sub;
+    if (order.buyerId !== userId && order.supplierId !== userId) {
+      const profile = await storage.getProfile(userId);
+      if (profile?.role !== "admin") return res.status(403).json({ message: "Access denied" });
+    }
+
+    try {
+      const input = api.orders.addMessage.input.parse(req.body);
+      const message = await storage.addOrderMessage(orderId, userId, input.content, input.attachments);
+      res.status(201).json(message);
+    } catch (err) {
+      handleError(err, res);
+    }
   });
 
   // Seed Data

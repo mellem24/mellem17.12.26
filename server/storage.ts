@@ -200,8 +200,14 @@ export class DatabaseStorage implements IStorage {
             product: true
           }
         },
-        supplier: true, // we need users table relations
-        buyer: true
+        supplier: true, 
+        buyer: true,
+        messages: {
+          with: {
+            sender: true
+          },
+          orderBy: [desc(orderMessages.createdAt)]
+        }
       },
       orderBy: [desc(orders.createdAt)]
     });
@@ -217,14 +223,35 @@ export class DatabaseStorage implements IStorage {
            with: { product: true }
          },
          supplier: true,
-         buyer: true
+         buyer: true,
+         messages: {
+           with: {
+             sender: true
+           },
+           orderBy: [desc(orderMessages.createdAt)]
+         }
        }
      });
   }
 
   async updateOrderStatus(id: number, status: string) {
-    const [updated] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
+    const [updated] = await db.update(orders).set({ status, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
     return updated;
+  }
+
+  async approveDesign(id: number) {
+    const [updated] = await db.update(orders).set({ designApproved: true, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
+    return updated;
+  }
+
+  async addOrderMessage(orderId: number, senderId: string, content: string, attachments?: string[]) {
+    const [message] = await db.insert(orderMessages).values({
+      orderId,
+      senderId,
+      content,
+      attachments
+    }).returning();
+    return message;
   }
 }
 

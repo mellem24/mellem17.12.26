@@ -59,16 +59,18 @@ export const orders = pgTable("orders", {
   supplierId: text("supplier_id").notNull().references(() => users.id),
   status: text("status", { enum: ["new", "confirmed", "processing", "shipped", "completed", "cancelled"] }).notNull().default("new"),
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  designApproved: boolean("design_approved").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const orderItems = pgTable("order_items", {
+export const orderMessages = pgTable("order_messages", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id").notNull().references(() => orders.id),
-  productId: integer("product_id").notNull().references(() => products.id),
-  quantity: integer("quantity").notNull(),
-  priceAtTime: decimal("price_at_time", { precision: 10, scale: 2 }).notNull(),
+  senderId: text("sender_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  attachments: text("attachments").array(), 
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // Relations
@@ -102,6 +104,18 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
     relationName: "supplierOrders"
   }),
   items: many(orderItems),
+  messages: many(orderMessages),
+}));
+
+export const orderMessagesRelations = relations(orderMessages, ({ one }) => ({
+  order: one(orders, {
+    fields: [orderMessages.orderId],
+    references: [orders.id],
+  }),
+  sender: one(users, {
+    fields: [orderMessages.senderId],
+    references: [users.id],
+  }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({

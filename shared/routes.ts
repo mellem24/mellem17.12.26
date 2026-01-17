@@ -127,10 +127,18 @@ export const api = {
       method: 'GET' as const,
       path: '/api/orders',
       input: z.object({
-        role: z.enum(['buyer', 'supplier', 'admin']).optional(), // Hints filter context
+        role: z.enum(['buyer', 'supplier', 'admin']).optional(),
       }).optional(),
       responses: {
-        200: z.array(z.custom<typeof orders.$inferSelect & { items: any[], supplier: any, buyer: any }>()),
+        200: z.array(z.custom<typeof orders.$inferSelect & { items: any[], supplier: any, buyer: any, messages: any[] }>()),
+      },
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/orders/:id',
+      responses: {
+        200: z.custom<typeof orders.$inferSelect & { items: any[], supplier: any, buyer: any, messages: any[] }>(),
+        404: errorSchemas.notFound,
       },
     },
     create: {
@@ -138,7 +146,7 @@ export const api = {
       path: '/api/orders',
       input: createOrderSchema,
       responses: {
-        201: z.custom<typeof orders.$inferSelect>(), // We'll return the created order
+        201: z.custom<typeof orders.$inferSelect>(),
         400: errorSchemas.validation,
       },
     },
@@ -148,6 +156,28 @@ export const api = {
       input: z.object({ status: z.enum(["new", "confirmed", "processing", "shipped", "completed", "cancelled"]) }),
       responses: {
         200: z.custom<typeof orders.$inferSelect>(),
+        403: errorSchemas.forbidden,
+        404: errorSchemas.notFound,
+      },
+    },
+    approveDesign: {
+      method: 'POST' as const,
+      path: '/api/orders/:id/approve-design',
+      responses: {
+        200: z.custom<typeof orders.$inferSelect>(),
+        403: errorSchemas.forbidden,
+        404: errorSchemas.notFound,
+      },
+    },
+    addMessage: {
+      method: 'POST' as const,
+      path: '/api/orders/:id/messages',
+      input: z.object({
+        content: z.string(),
+        attachments: z.array(z.string()).optional(),
+      }),
+      responses: {
+        201: z.any(),
         403: errorSchemas.forbidden,
         404: errorSchemas.notFound,
       },
