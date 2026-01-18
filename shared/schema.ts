@@ -73,6 +73,14 @@ export const orderMessages = pgTable("order_messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const orderItems = pgTable("order_items", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id").notNull().references(() => orders.id),
+  productId: integer("product_id").notNull().references(() => products.id),
+  quantity: integer("quantity").notNull(),
+  priceAtTime: decimal("price_at_time", { precision: 10, scale: 2 }).notNull(),
+});
+
 // Relations
 export const profilesRelations = relations(profiles, ({ one }) => ({
   user: one(users, {

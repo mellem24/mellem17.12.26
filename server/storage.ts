@@ -1,11 +1,11 @@
 import { db } from "./db";
 import {
-  profiles, products, categories, orders, orderItems,
+  profiles, products, categories, orders, orderItems, orderMessages,
   type InsertProfile, type Profile,
   type InsertProduct, type Product,
   type InsertOrderItem, type Order,
   type CreateOrderRequest,
-  users // Imported from auth schema
+  users 
 } from "@shared/schema";
 import { eq, and, desc, inArray } from "drizzle-orm";
 
