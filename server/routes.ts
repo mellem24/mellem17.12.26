@@ -226,7 +226,9 @@ export async function registerRoutes(
   });
 
   // Seed Data
-  seedDatabase();
+  seedDatabase().then(() => {
+    storage.seedProducts().catch(console.error);
+  });
 
   return httpServer;
 }

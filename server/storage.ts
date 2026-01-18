@@ -59,7 +59,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllProfiles(): Promise<(Profile & { user: any })[]> {
-    // Join with users table to get email/name
     const result = await db.select({
       profile: profiles,
       user: users,
@@ -92,16 +91,9 @@ export class DatabaseStorage implements IStorage {
 
     if (filters?.categoryId) conditions.push(eq(products.categoryId, filters.categoryId));
     if (filters?.supplierId) conditions.push(eq(products.supplierId, filters.supplierId));
-    // Simple search (can be improved)
-    if (filters?.search) {
-      // Drizzle doesn't have ilike in standard pg-core without extensions sometimes, but let's try or just filter in memory for MVP if needed. 
-      // Actually ilike is supported.
-      // For now, let's skip complex search implementation to keep it simple or strictly exact match if needed, 
-      // but let's use a simple condition if possible.
-    }
     
     if (conditions.length > 0) {
-      // @ts-ignore - simple and
+      // @ts-ignore
       query = query.where(and(...conditions)); 
     }
 
@@ -129,11 +121,9 @@ export class DatabaseStorage implements IStorage {
 
   // Orders
   async createOrder(buyerId: string, items: { productId: number; quantity: number }[]): Promise<Order[]> {
-    // 1. Fetch products to get prices and supplier IDs
     const productIds = items.map(i => i.productId);
     const productList = await db.select().from(products).where(inArray(products.id, productIds));
     
-    // 2. Group items by supplier
     const itemsBySupplier = new Map<string, typeof items>();
     
     for (const item of items) {
@@ -149,7 +139,6 @@ export class DatabaseStorage implements IStorage {
 
     const createdOrders: Order[] = [];
 
-    // 3. Create an order for each supplier
     for (const [supplierId, supplierItems] of itemsBySupplier.entries()) {
       let totalAmount = 0;
       const orderItemsData: any[] = [];
@@ -161,11 +150,10 @@ export class DatabaseStorage implements IStorage {
         orderItemsData.push({
           productId: item.productId,
           quantity: item.quantity,
-          priceAtTime: product.price // keep as string/decimal from DB
+          priceAtTime: product.price 
         });
       }
 
-      // Create Order
       const [newOrder] = await db.insert(orders).values({
         buyerId,
         supplierId,
@@ -173,7 +161,6 @@ export class DatabaseStorage implements IStorage {
         status: "new"
       }).returning();
 
-      // Create Order Items
       for (const itemData of orderItemsData) {
         await db.insert(orderItems).values({
           orderId: newOrder.id,
@@ -242,6 +229,85 @@ export class DatabaseStorage implements IStorage {
   async approveDesign(id: number) {
     const [updated] = await db.update(orders).set({ designApproved: true, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
     return updated;
+  }
+
+  async seedProducts() {
+    const categoriesList = await this.getCategories();
+    let ceramicCat = categoriesList.find(c => c.slug === "photo-ceramics");
+    if (!ceramicCat) {
+      ceramicCat = await this.createCategory({ name: "Фотокерамика", slug: "photo-ceramics", description: "Керамогранит и стекло" });
+    }
+
+    const admin = await db.query.users.findFirst();
+    if (!admin) return;
+
+    const keramoData = [
+      { name: "Керамогранит 13х18 (XS)", price: "1000", sku: "KG-1318" },
+      { name: "Керамогранит 18х24 (XS)", price: "1800", sku: "KG-1824" },
+      { name: "Керамогранит 20х30 (XS)", price: "2500", sku: "KG-2030" },
+      { name: "Керамогранит 24х30 (XS)", price: "3000", sku: "KG-2430" },
+      { name: "Керамогранит 30х40 (XS)", price: "4700", sku: "KG-3040" },
+      { name: "Керамогранит 40х60 (XS)", price: "12000", sku: "KG-4060" },
+      { name: "Керамогранит 50х70 (S)", price: "16000", sku: "KG-5070" },
+      { name: "Керамогранит 55х80 (S)", price: "27500", sku: "KG-5580" },
+      { name: "Керамогранит 60х100 (S)", price: "35000", sku: "KG-60100" },
+      { name: "Керамогранит 60х120 (S)", price: "40000", sku: "KG-60120" },
+      { name: "Керамогранит 100х70 (M)", price: "50000", sku: "KG-10070" },
+      { name: "Керамогранит 120х50 (M)", price: "35000", sku: "KG-12050" },
+      { name: "Керамогранит 120х70 (M)", price: "50000", sku: "KG-12070" },
+      { name: "Керамогранит 120х80 (M)", price: "70000", sku: "KG-12080" },
+      { name: "Керамогранит 130х60 (M)", price: "44000", sku: "KG-13060" },
+      { name: "Керамогранит 130х70 (M)", price: "70000", sku: "KG-13070" },
+      { name: "Керамогранит 140х60 (L)", price: "47000", sku: "KG-14060" },
+      { name: "Керамогранит 140х70 (L)", price: "75000", sku: "KG-14070" },
+      { name: "Керамогранит 150х60 (L)", price: "52000", sku: "KG-15060" },
+      { name: "Керамогранит 150х70 (L)", price: "80000", sku: "KG-15070" },
+      { name: "Керамогранит 160х60 (XL)", price: "60000", sku: "KG-16060" },
+      { name: "Керамогранит 160х70 (XL)", price: "80000", sku: "KG-16070" },
+      { name: "Керамогранит 170х60 (XL)", price: "80000", sku: "KG-17060" },
+      { name: "Керамогранит 170х70 (XL)", price: "85000", sku: "KG-17070" },
+      { name: "Керамогранит 180х60 (XL)", price: "80000", sku: "KG-18060" },
+      { name: "Керамогранит 180х80 (XL)", price: "100000", sku: "KG-18080" },
+      { name: "Керамогранит 180х90 (XXL)", price: "115000", sku: "KG-18090" },
+      { name: "Керамогранит 190х90 (XXL)", price: "120000", sku: "KG-19090" },
+      { name: "Керамогранит 200х80 (XXL)", price: "115000", sku: "KG-20080" },
+      { name: "Керамогранит 200х90 (XXL)", price: "120000", sku: "KG-20090" },
+    ];
+
+    const glassData = [
+      { name: "Стекло 9x12 (6мм)", price: "2500", sku: "GL-912" },
+      { name: "Стекло 13x18 (6мм)", price: "3500", sku: "GL-1318" },
+      { name: "Стекло 18x24 (8мм)", price: "4900", sku: "GL-1824" },
+      { name: "Стекло 24x30 (10мм)", price: "7000", sku: "GL-2430" },
+      { name: "Стекло 30x40 (10мм)", price: "11000", sku: "GL-3040" },
+      { name: "Стекло 40x60 (10мм, Фото 30х40)", price: "27000", sku: "GL-4060-P" },
+      { name: "Стекло 40x60 (10мм, Полная запечатка)", price: "38000", sku: "GL-4060-F" },
+      { name: "Стекло 50x70 (10мм)", price: "54000", sku: "GL-5070" },
+      { name: "Стекло 55x80 (10мм)", price: "75000", sku: "GL-5580" },
+      { name: "Стекло 60x100 (10мм)", price: "97000", sku: "GL-60100" },
+      { name: "Стекло 60x120 (10мм)", price: "107000", sku: "GL-60120" },
+      { name: "Стекло d 20 (6мм)", price: "5000", sku: "GL-D20" },
+      { name: "Стекло d 24 (6мм)", price: "6200", sku: "GL-D24" },
+      { name: "Стекло d 30 (8мм)", price: "9000", sku: "GL-D30" },
+    ];
+
+    const serviceData = [
+      { name: "Макет", price: "350", sku: "SRV-MAKET", description: "Подготовка изображения дизайнером" },
+      { name: "Встреча", price: "1200", sku: "SRV-MEET", description: "Стоимость за час" },
+      { name: "Реставрация", price: "1500", sku: "SRV-RESTORE", description: "Профессиональная реставрация фото" },
+    ];
+
+    for (const item of [...keramoData, ...glassData, ...serviceData]) {
+      const existing = await db.query.products.findFirst({ where: eq(products.sku, item.sku) });
+      if (!existing) {
+        await this.createProduct({
+          ...item,
+          supplierId: admin.id,
+          categoryId: ceramicCat.id,
+          isActive: true
+        } as any);
+      }
+    }
   }
 
   async addOrderMessage(orderId: number, senderId: string, content: string, attachments?: string[]) {
