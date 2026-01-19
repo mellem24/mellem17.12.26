@@ -31,7 +31,7 @@ export default function Orders() {
                 <div className="space-y-1">
                   <div className="font-bold">Заказ #{order.id}</div>
                   <div className="text-sm text-muted-foreground">
-                    {format(new Date(order.createdAt), "PPP", { locale: ru })} • Итого: <span className="text-foreground font-medium">{order.totalAmount} ₽</span>
+                    {order.createdAt && format(new Date(order.createdAt), "PPP", { locale: ru })} • Итого: <span className="text-foreground font-medium">{order.totalAmount} ₽</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
