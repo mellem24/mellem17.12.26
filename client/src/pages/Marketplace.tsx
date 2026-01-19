@@ -90,11 +90,29 @@ export default function Marketplace() {
               <CardContent className="p-4">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-lg leading-tight line-clamp-1">{product.name}</h3>
-                  <Badge variant="secondary" className="font-mono">{product.price} ₽</Badge>
+                  <Badge variant="secondary" className="font-mono flex-shrink-0">{product.price} ₽</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground line-clamp-2 h-10 mb-2">{product.description}</p>
-                <div className="text-xs text-muted-foreground font-medium">
-                  Мин. заказ: {product.minOrderQuantity} шт.
+                <p className="text-sm text-muted-foreground line-clamp-2 h-10 mb-3">{product.description}</p>
+                
+                <div className="space-y-1.5 border-t pt-3">
+                  {product.sku && (
+                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span>Артикул</span>
+                      <span className="font-semibold text-foreground">{product.sku}</span>
+                    </div>
+                  )}
+                  {product.metadata?.size && (
+                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span>Размер</span>
+                      <span className="font-semibold text-foreground">{product.metadata.size}</span>
+                    </div>
+                  )}
+                  {product.metadata?.material && (
+                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span>Материал</span>
+                      <span className="font-semibold text-foreground">{product.metadata.material}</span>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
