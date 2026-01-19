@@ -2,9 +2,10 @@ import { useOrders, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useCurrentProfile } from "@/hooks/use-profiles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import { Loader2 } from "lucide-react";
 
 export default function Orders() {
@@ -19,8 +20,8 @@ export default function Orders() {
   if (isLoading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin" /></div>;
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-3xl font-display font-bold">Orders</h1>
+    <div className="space-y-8 p-4">
+      <h1 className="text-3xl font-display font-bold">Заказы</h1>
 
       <div className="space-y-4">
         {orders?.map((order) => (
@@ -28,9 +29,9 @@ export default function Orders() {
             <CardHeader className="bg-gray-50/50 border-b border-border/60 py-4">
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                  <div className="font-bold">Order #{order.id}</div>
+                  <div className="font-bold">Заказ #{order.id}</div>
                   <div className="text-sm text-muted-foreground">
-                    {format(new Date(order.createdAt), "PPP")} • Total: <span className="text-foreground font-medium">${order.totalAmount}</span>
+                    {format(new Date(order.createdAt), "PPP", { locale: ru })} • Итого: <span className="text-foreground font-medium">{order.totalAmount} ₽</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -39,16 +40,16 @@ export default function Orders() {
                        defaultValue={order.status} 
                        onValueChange={(val) => handleStatusChange(order.id, val)}
                      >
-                       <SelectTrigger className="w-[140px] h-8 bg-white">
+                       <SelectTrigger className="w-[160px] h-8 bg-white">
                          <SelectValue />
                        </SelectTrigger>
                        <SelectContent>
-                         <SelectItem value="new">New</SelectItem>
-                         <SelectItem value="confirmed">Confirmed</SelectItem>
-                         <SelectItem value="processing">Processing</SelectItem>
-                         <SelectItem value="shipped">Shipped</SelectItem>
-                         <SelectItem value="completed">Completed</SelectItem>
-                         <SelectItem value="cancelled">Cancelled</SelectItem>
+                         <SelectItem value="new">Новый</SelectItem>
+                         <SelectItem value="confirmed">Подтвержден</SelectItem>
+                         <SelectItem value="processing">В работе</SelectItem>
+                         <SelectItem value="shipped">Отправлен</SelectItem>
+                         <SelectItem value="completed">Завершен</SelectItem>
+                         <SelectItem value="cancelled">Отменен</SelectItem>
                        </SelectContent>
                      </Select>
                   ) : (
@@ -58,11 +59,40 @@ export default function Orders() {
               </div>
             </CardHeader>
             <CardContent className="p-4">
-              <div className="space-y-2">
+              <div className="space-y-4">
                 {order.items?.map((item: any, i: number) => (
-                  <div key={i} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{item.quantity} x Product #{item.productId}</span>
-                    <span className="font-medium">${item.priceAtTime}</span>
+                  <div key={i} className="space-y-2 pb-4 border-b last:border-0 last:pb-0">
+                    <div className="flex justify-between text-sm">
+                      <span className="font-medium">
+                        {item.quantity} шт. × {item.product?.name || `Товар #${item.productId}`}
+                      </span>
+                      <span className="font-bold">{item.priceAtTime} ₽</span>
+                    </div>
+                    
+                    {item.metadata && (
+                      <div className="pl-4 border-l-2 border-muted py-1 space-y-2 bg-muted/20 rounded-r-md p-2">
+                        {item.metadata.photos && item.metadata.photos.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {item.metadata.photos.map((photo: string, idx: number) => (
+                              <a 
+                                key={idx} 
+                                href={photo} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="w-12 h-12 rounded border overflow-hidden hover:opacity-80 transition-opacity flex-shrink-0 bg-white"
+                              >
+                                <img src={photo} alt="" className="w-full h-full object-cover" />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                        {item.metadata.notes && (
+                          <p className="text-xs text-muted-foreground italic">
+                            <span className="font-semibold not-italic">Пожелания:</span> {item.metadata.notes}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -73,7 +103,7 @@ export default function Orders() {
                     size="sm" 
                     onClick={() => handleStatusChange(order.id, 'cancelled')}
                   >
-                    Cancel Order
+                    Отменить заказ
                   </Button>
                 </div>
               )}
@@ -82,7 +112,7 @@ export default function Orders() {
         ))}
         {orders?.length === 0 && (
           <div className="text-center py-20 text-muted-foreground">
-            No orders found.
+            Заказов не найдено.
           </div>
         )}
       </div>
@@ -99,9 +129,17 @@ function StatusBadge({ status }: { status: string }) {
     completed: "bg-green-100 text-green-700",
     cancelled: "bg-red-100 text-red-700",
   };
+  const labels: Record<string, string> = {
+    new: "НОВЫЙ",
+    confirmed: "ПОДТВЕРЖДЕН",
+    processing: "В РАБОТЕ",
+    shipped: "ОТПРАВЛЕН",
+    completed: "ЗАВЕРШЕН",
+    cancelled: "ОТМЕНЕН",
+  };
   return (
     <Badge variant="outline" className={`border-0 ${styles[status] || "bg-gray-100"}`}>
-      {status.toUpperCase()}
+      {labels[status] || status.toUpperCase()}
     </Badge>
   );
 }
