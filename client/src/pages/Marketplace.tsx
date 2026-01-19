@@ -83,13 +83,11 @@ export default function Marketplace() {
                 )}
                 
                 {/* Accent Size Badge (XS, S, M, L, XL, etc) */}
-                {product.metadata?.sizeLabel && (
-                  <div className="absolute top-2 left-2 z-10">
-                    <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center text-xs font-bold border-2 border-white">
-                      {product.metadata.sizeLabel as string}
-                    </div>
+                <div className="absolute top-2 left-2 z-10">
+                  <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center text-xs font-bold border-2 border-white uppercase">
+                    {(product as any).metadata?.sizeLabel || (product.sku?.includes('XS') ? 'XS' : product.sku?.includes('XL') ? 'XL' : product.sku?.includes('XXL') ? 'XXL' : product.sku?.includes('S') ? 'S' : product.sku?.includes('M') ? 'M' : product.sku?.includes('L') ? 'L' : 'M')}
                   </div>
-                )}
+                </div>
 
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                   <Button onClick={() => handleAddToCart(product)} className="rounded-full gap-2">
@@ -111,18 +109,14 @@ export default function Marketplace() {
                       <span className="font-semibold text-foreground">{product.sku}</span>
                     </div>
                   )}
-                  {product.metadata?.material && (
-                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <span>Материал</span>
-                      <span className="font-semibold text-foreground">{product.metadata.material as string}</span>
-                    </div>
-                  )}
-                  {product.metadata?.size && (
-                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <span>Размер</span>
-                      <span className="font-semibold text-foreground">{product.metadata.size as string}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <span>Материал</span>
+                    <span className="font-semibold text-foreground">{(product as any).metadata?.material || 'Керамогранит'}</span>
+                  </div>
+                  <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <span>Размер</span>
+                    <span className="font-semibold text-foreground">{(product as any).metadata?.size || '13х18'}</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
