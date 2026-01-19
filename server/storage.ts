@@ -120,7 +120,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Orders
-  async createOrder(buyerId: string, items: { productId: number; quantity: number }[]): Promise<Order[]> {
+  async createOrder(buyerId: string, items: { productId: number; quantity: number; metadata?: any }[]): Promise<Order[]> {
     const productIds = items.map(i => i.productId);
     const productList = await db.select().from(products).where(inArray(products.id, productIds));
     
@@ -150,7 +150,8 @@ export class DatabaseStorage implements IStorage {
         orderItemsData.push({
           productId: item.productId,
           quantity: item.quantity,
-          priceAtTime: product.price 
+          priceAtTime: product.price,
+          metadata: item.metadata
         });
       }
 

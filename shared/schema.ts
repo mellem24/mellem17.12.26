@@ -79,6 +79,10 @@ export const orderItems = pgTable("order_items", {
   productId: integer("product_id").notNull().references(() => products.id),
   quantity: integer("quantity").notNull(),
   priceAtTime: decimal("price_at_time", { precision: 10, scale: 2 }).notNull(),
+  metadata: jsonb("metadata").$type<{
+    photos?: string[];
+    notes?: string;
+  }>(),
 });
 
 // Relations
@@ -157,7 +161,11 @@ export type InsertOrderItem = z.infer<typeof insertOrderItemSchema>;
 export const createOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.number(),
-    quantity: z.number().min(1)
+    quantity: z.number().min(1),
+    metadata: z.object({
+      photos: z.array(z.string()).optional(),
+      notes: z.string().optional(),
+    }).optional(),
   }))
 });
 
