@@ -147,7 +147,8 @@ export default function Cart() {
                           maxNumberOfFiles={5}
                           onGetUploadParameters={getUploadParameters}
                           onComplete={(result) => {
-                            const urls = result.successful.map(f => f.uploadURL);
+                            if (!result.successful) return;
+                            const urls = result.successful.map(f => f.uploadURL).filter((url): url is string => !!url);
                             const currentPhotos = item.metadata?.photos || [];
                             updateMetadata(item.product.id, { photos: [...currentPhotos, ...urls] });
                           }}
