@@ -5,6 +5,10 @@ import type { Product } from "@shared/schema";
 interface CartItem {
   product: Product;
   quantity: number;
+  metadata?: {
+    photos?: string[];
+    notes?: string;
+  };
 }
 
 interface CartStore {
@@ -12,6 +16,7 @@ interface CartStore {
   addItem: (product: Product, quantity?: number) => void;
   removeItem: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
+  updateMetadata: (productId: number, metadata: CartItem['metadata']) => void;
   clearCart: () => void;
   totalItems: () => number;
 }
@@ -43,6 +48,12 @@ export const useCart = create<CartStore>()(
         set((state) => ({
           items: state.items.map((i) =>
             i.product.id === productId ? { ...i, quantity } : i
+          ),
+        })),
+      updateMetadata: (productId, metadata) =>
+        set((state) => ({
+          items: state.items.map((i) =>
+            i.product.id === productId ? { ...i, metadata: { ...i.metadata, ...metadata } } : i
           ),
         })),
       clearCart: () => set({ items: [] }),
