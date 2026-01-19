@@ -142,8 +142,33 @@ export class DatabaseStorage implements IStorage {
     for (const [supplierId, supplierItems] of itemsBySupplier.entries()) {
       let totalAmount = 0;
       const orderItemsData: any[] = [];
+      
+      // Auto-add design service if ceramics present
+      const hasCeramics = supplierItems.some(item => {
+        const p = productList.find(prod => prod.id === item.productId);
+        return p?.sku?.startsWith('KG-') || p?.sku?.startsWith('GL-');
+      });
+
+      if (hasCeramics) {
+        const designService = await db.query.products.findFirst({ where: eq(products.sku, 'SRV-MAKET') });
+        if (designService && !supplierItems.find(i => i.productId === designService.id)) {
+          supplierItems.push({ productId: designService.id, quantity: 1 });
+          // Refresh productList if needed or just handle it
+          const dsPrice = Number(designService.price);
+          totalAmount += dsPrice;
+          orderItemsData.push({
+            productId: designService.id,
+            quantity: 1,
+            priceAtTime: designService.price,
+            metadata: { autoAdded: true }
+          });
+        }
+      }
 
       for (const item of supplierItems) {
+        // Skip if already handled by auto-add
+        if (orderItemsData.find(oid => oid.productId === item.productId)) continue;
+
         const product = productList.find(p => p.id === item.productId)!;
         const price = Number(product.price);
         totalAmount += price * item.quantity;

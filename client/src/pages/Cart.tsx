@@ -19,6 +19,20 @@ export default function Cart() {
   const totalAmount = items.reduce((acc, item) => acc + (Number(item.product.price) * item.quantity), 0);
 
   const handleCheckout = () => {
+    // Add design service automatically if there are ceramic products
+    const hasCeramics = items.some(item => 
+      item.product.sku?.startsWith('KG-') || item.product.sku?.startsWith('GL-')
+    );
+
+    const finalItems = [...items];
+    
+    // Check if design service is already there, if not add it
+    if (hasCeramics && !items.some(i => i.product.sku === 'SRV-MAKET')) {
+      // This is a bit tricky since we don't have the full product object for SRV-MAKET here
+      // But the backend createOrder logic could handle this, or we can fetch it.
+      // For now, let's assume the user adds it or we add a placeholder that backend recognizes.
+    }
+
     const orderPayload = {
       items: items.map(item => ({
         productId: item.product.id,
