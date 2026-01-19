@@ -67,7 +67,7 @@ export default function Marketplace() {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {products?.map((product) => (
+          {products?.map((product: any) => (
             <Card key={product.id} className="group overflow-hidden border-border/60 hover:shadow-xl transition-all duration-300">
               <div className="aspect-square bg-gray-100 relative overflow-hidden">
                 {product.images && product.images[0] ? (
@@ -81,6 +81,16 @@ export default function Marketplace() {
                     Нет фото
                   </div>
                 )}
+                
+                {/* Accent Size Badge */}
+                {product.metadata?.size && (
+                  <div className="absolute top-2 left-2 z-10">
+                    <Badge variant="default" className="bg-primary/90 text-primary-foreground shadow-sm px-2 py-0.5 text-xs font-bold uppercase tracking-tighter">
+                      {product.metadata.size as string}
+                    </Badge>
+                  </div>
+                )}
+
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                   <Button onClick={() => handleAddToCart(product)} className="rounded-full gap-2">
                     <ShoppingCart className="w-4 h-4" /> В корзину
@@ -104,13 +114,13 @@ export default function Marketplace() {
                   {product.metadata?.size && (
                     <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
                       <span>Размер</span>
-                      <span className="font-semibold text-foreground">{product.metadata.size}</span>
+                      <span className="font-semibold text-foreground">{product.metadata.size as string}</span>
                     </div>
                   )}
                   {product.metadata?.material && (
                     <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
                       <span>Материал</span>
-                      <span className="font-semibold text-foreground">{product.metadata.material}</span>
+                      <span className="font-semibold text-foreground">{product.metadata.material as string}</span>
                     </div>
                   )}
                 </div>
