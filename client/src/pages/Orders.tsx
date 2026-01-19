@@ -74,15 +74,26 @@ export default function Orders() {
                         {item.metadata.photos && item.metadata.photos.length > 0 && (
                           <div className="flex flex-wrap gap-2">
                             {item.metadata.photos.map((photo: string, idx: number) => (
-                              <a 
-                                key={idx} 
-                                href={photo} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="w-12 h-12 rounded border overflow-hidden hover:opacity-80 transition-opacity flex-shrink-0 bg-white"
-                              >
-                                <img src={photo} alt="" className="w-full h-full object-cover" />
-                              </a>
+                              <div key={idx} className="group relative">
+                                <a 
+                                  href={photo} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="w-12 h-12 rounded border overflow-hidden hover:opacity-80 transition-opacity block bg-white"
+                                >
+                                  <img src={photo} alt="" className="w-full h-full object-cover" />
+                                </a>
+                                {(profile?.role === 'supplier' || profile?.role === 'admin') && (
+                                  <a 
+                                    href={photo}
+                                    download
+                                    className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                                    title="Скачать"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                  </a>
+                                )}
+                              </div>
                             ))}
                           </div>
                         )}
