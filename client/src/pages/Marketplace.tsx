@@ -82,12 +82,12 @@ export default function Marketplace() {
                   </div>
                 )}
                 
-                {/* Accent Size Badge */}
-                {product.metadata?.size && (
+                {/* Accent Size Badge (XS, S, M, L, XL, etc) */}
+                {product.metadata?.sizeLabel && (
                   <div className="absolute top-2 left-2 z-10">
-                    <Badge variant="default" className="bg-primary/90 text-primary-foreground shadow-sm px-2 py-0.5 text-xs font-bold uppercase tracking-tighter">
-                      {product.metadata.size as string}
-                    </Badge>
+                    <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center text-xs font-bold border-2 border-white">
+                      {product.metadata.sizeLabel as string}
+                    </div>
                   </div>
                 )}
 
@@ -111,16 +111,16 @@ export default function Marketplace() {
                       <span className="font-semibold text-foreground">{product.sku}</span>
                     </div>
                   )}
-                  {product.metadata?.size && (
-                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <span>Размер</span>
-                      <span className="font-semibold text-foreground">{product.metadata.size as string}</span>
-                    </div>
-                  )}
                   {product.metadata?.material && (
                     <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
                       <span>Материал</span>
                       <span className="font-semibold text-foreground">{product.metadata.material as string}</span>
+                    </div>
+                  )}
+                  {product.metadata?.size && (
+                    <div className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span>Размер</span>
+                      <span className="font-semibold text-foreground">{product.metadata.size as string}</span>
                     </div>
                   )}
                 </div>
