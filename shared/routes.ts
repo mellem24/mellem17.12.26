@@ -153,7 +153,7 @@ export const api = {
     updateStatus: {
       method: 'PATCH' as const,
       path: '/api/orders/:id/status',
-      input: z.object({ status: z.enum(["new", "confirmed", "processing", "shipped", "completed", "cancelled"]) }),
+      input: z.object({ status: z.string() }),
       responses: {
         200: z.custom<typeof orders.$inferSelect>(),
         403: errorSchemas.forbidden,

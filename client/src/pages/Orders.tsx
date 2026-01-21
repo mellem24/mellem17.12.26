@@ -1,4 +1,4 @@
-import { useOrders, useUpdateOrderStatus, useAddOrderMessage } from "@/hooks/use-orders";
+import { useOrders, useUpdateOrderStatus, useAddOrderMessage, useApproveDesign } from "@/hooks/use-orders";
 import { useCurrentProfile } from "@/hooks/use-profiles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ export default function Orders() {
   const { data: orders, isLoading } = useOrders(profile?.role === 'admin' ? undefined : profile?.role);
   const { mutate: updateStatus } = useUpdateOrderStatus();
   const { mutate: addMessage } = useAddOrderMessage();
+  const { mutate: approveDesign } = useApproveDesign();
   const { getUploadParameters } = useUpload();
   const [messageText, setMessageText] = useState<Record<number, string>>({});
 
@@ -49,7 +50,7 @@ export default function Orders() {
                 <div className="space-y-1">
                   <div className="font-bold flex items-center gap-2">
                     Заказ #{order.id}
-                    {order.status === 'pending_approval' && (
+                    {(order.status === 'pending_approval' as any) && (
                       <Badge variant="destructive" className="animate-pulse">ЖДЕТ СОГЛАСОВАНИЯ</Badge>
                     )}
                   </div>
@@ -102,8 +103,7 @@ export default function Orders() {
                         
                         {item.metadata && (
                           <div className="pl-4 border-l-2 border-primary/30 py-1 space-y-2 bg-muted/20 rounded-r-md p-2">
-                            {item.metadata.photos && item.metadata.photos.length > 0 && (
-                              <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 {item.metadata.photos.map((photo: string, idx: number) => (
                                   <div key={idx} className="group relative">
                                     <a 
@@ -127,7 +127,6 @@ export default function Orders() {
                                   </div>
                                 ))}
                               </div>
-                            )}
                             {item.metadata.notes && (
                               <p className="text-xs text-muted-foreground italic">
                                 <span className="font-semibold not-italic">Пожелания:</span> {item.metadata.notes}
@@ -139,7 +138,7 @@ export default function Orders() {
                     ))}
                   </div>
 
-                  {profile?.role === 'buyer' && order.status === 'pending_approval' && (
+                  {profile?.role === 'buyer' && (order.status === 'pending_approval' as any) && (
                     <div className="mt-6 p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-3">
                       <div className="flex items-center gap-2 text-primary font-bold">
                         <CheckCircle2 className="w-5 h-5" />
@@ -149,7 +148,7 @@ export default function Orders() {
                       <div className="flex gap-2">
                         <Button 
                           className="flex-1 bg-green-600 hover:bg-green-700"
-                          onClick={() => handleStatusChange(order.id, 'design_approved')}
+                          onClick={() => approveDesign(order.id)}
                         >
                           Утвердить макет
                         </Button>
@@ -191,18 +190,16 @@ export default function Orders() {
                             : 'bg-white border rounded-tl-none'
                         }`}>
                           <p className="whitespace-pre-wrap">{msg.content}</p>
-                          {msg.attachments && msg.attachments.length > 0 && (
-                            <div className="mt-2 grid grid-cols-2 gap-2">
-                              {msg.attachments.map((url: string, idx: number) => (
-                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="rounded border overflow-hidden bg-gray-50 group relative">
-                                  <img src={url} alt="Эскиз" className="w-full h-32 object-contain" />
-                                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                    <span className="text-[10px] bg-white/90 text-black px-1.5 py-0.5 rounded shadow">Открыть</span>
-                                  </div>
-                                </a>
-                              ))}
-                            </div>
-                          )}
+                          <div className="mt-2 grid grid-cols-2 gap-2">
+                            {msg.attachments?.map((url: string, idx: number) => (
+                              <div key={idx} className="rounded border overflow-hidden bg-gray-50 group relative">
+                                <img src={url} alt="Эскиз" className="w-full h-32 object-contain" />
+                                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                  <a href={url} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-white/90 text-black px-1.5 py-0.5 rounded shadow">Открыть</a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                         <span className="text-[10px] text-muted-foreground mt-1">
                           {format(new Date(msg.createdAt), "HH:mm, d MMM", { locale: ru })}

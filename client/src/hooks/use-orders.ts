@@ -54,3 +54,41 @@ export function useUpdateOrderStatus() {
     },
   });
 }
+
+export function useApproveDesign() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const url = buildUrl(api.orders.approveDesign.path, { id });
+      const res = await fetch(url, {
+        method: api.orders.approveDesign.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to approve design");
+      return api.orders.approveDesign.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.orders.list.path] });
+    },
+  });
+}
+
+export function useAddOrderMessage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, content, attachments }: { orderId: number; content: string; attachments?: string[] }) => {
+      const url = buildUrl(api.orders.addMessage.path, { id: orderId });
+      const res = await fetch(url, {
+        method: api.orders.addMessage.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, attachments }),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to add message");
+      return api.orders.addMessage.responses[201].parse(await res.json());
+    },
+    onSuccess: (_, { orderId }) => {
+      queryClient.invalidateQueries({ queryKey: [api.orders.list.path] });
+    },
+  });
+}
