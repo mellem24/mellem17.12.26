@@ -104,7 +104,7 @@ export default function Orders() {
                         {item.metadata && (
                           <div className="pl-4 border-l-2 border-primary/30 py-1 space-y-2 bg-muted/20 rounded-r-md p-2">
                             <div className="flex flex-wrap gap-2">
-                                {item.metadata.photos.map((photo: string, idx: number) => (
+                                {item.metadata.photos?.map((photo: string, idx: number) => (
                                   <div key={idx} className="group relative">
                                     <a 
                                       href={photo} 
