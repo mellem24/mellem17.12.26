@@ -182,6 +182,29 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    getStats: {
+      method: 'GET' as const,
+      path: '/api/supplier/stats',
+      responses: {
+        200: z.object({
+          totalRevenue: z.number(),
+          ordersCount: z.number(),
+          pendingOrdersCount: z.number(),
+          dailyStats: z.array(z.object({
+            date: z.string(),
+            count: z.number(),
+          })),
+          recentActivity: z.array(z.object({
+            id: z.number(),
+            type: z.enum(['message', 'status_change']),
+            content: z.string(),
+            orderId: z.number(),
+            createdAt: z.string(),
+          })),
+        }),
+        403: errorSchemas.forbidden,
+      },
+    },
   },
 };
 

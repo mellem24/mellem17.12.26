@@ -29,7 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       label: "Дашборд", 
       href: "/", 
       icon: LayoutDashboard,
-      show: true 
+      show: profile?.role === "supplier" || profile?.role === "admin"
     },
     { 
       label: "Маркетплейс", 

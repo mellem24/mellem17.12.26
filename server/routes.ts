@@ -225,6 +225,21 @@ export async function registerRoutes(
     }
   });
 
+  // === Supplier Stats ===
+  app.get(api.orders.getStats.path, isAuthenticated, async (req: any, res) => {
+    const profile = await storage.getProfile(req.user.claims.sub);
+    if (!profile || (profile.role !== "supplier" && profile.role !== "admin")) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    try {
+      const stats = await storage.getSupplierStats(req.user.claims.sub);
+      res.json(stats);
+    } catch (err) {
+      handleError(err, res);
+    }
+  });
+
   // Seed Data
   seedDatabase().then(() => {
     storage.seedProducts().catch(console.error);

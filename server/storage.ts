@@ -34,6 +34,8 @@ export interface IStorage {
   getOrder(id: number): Promise<Order | undefined>;
   createOrder(buyerId: string, items: { productId: number; quantity: number }[]): Promise<Order[]>; // Returns created orders (could be multiple if multiple suppliers)
   updateOrderStatus(id: number, status: string): Promise<Order>;
+  approveDesign(id: number): Promise<Order>;
+  getSupplierStats(supplierId: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -344,6 +346,77 @@ export class DatabaseStorage implements IStorage {
       attachments
     }).returning();
     return message;
+  }
+
+  async getSupplierStats(supplierId: string) {
+    const supplierOrders = await db.query.orders.findMany({
+      where: eq(orders.supplierId, supplierId),
+      with: {
+        messages: true
+      }
+    });
+
+    const totalRevenue = supplierOrders
+      .filter(o => o.status === 'completed')
+      .reduce((sum, o) => sum + Number(o.totalAmount), 0);
+
+    const ordersCount = supplierOrders.length;
+    const pendingOrdersCount = supplierOrders.filter(o => 
+      ['new', 'confirmed', 'processing', 'design_ready', 'pending_approval'].includes(o.status)
+    ).length;
+
+    // Last 30 days stats
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    const dailyStatsMap = new Map<string, number>();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date();
+      d.setDate(new Date().getDate() - i);
+      dailyStatsMap.set(d.toISOString().split('T')[0], 0);
+    }
+
+    supplierOrders.forEach(o => {
+      if (o.createdAt && o.createdAt >= thirtyDaysAgo) {
+        const dateStr = o.createdAt.toISOString().split('T')[0];
+        if (dailyStatsMap.has(dateStr)) {
+          dailyStatsMap.set(dateStr, (dailyStatsMap.get(dateStr) || 0) + 1);
+        }
+      }
+    });
+
+    const dailyStats = Array.from(dailyStatsMap.entries())
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    // Recent activity (mocking combined status changes and messages for now)
+    const recentActivity = supplierOrders
+      .flatMap(o => [
+        ...(o.messages || []).map(m => ({
+          id: m.id,
+          type: 'message' as const,
+          content: m.content.substring(0, 50),
+          orderId: o.id,
+          createdAt: m.createdAt?.toISOString() || new Date().toISOString()
+        })),
+        {
+          id: o.id * 1000, // Dummy ID
+          type: 'status_change' as const,
+          content: `Статус заказа изменился на: ${o.status}`,
+          orderId: o.id,
+          createdAt: o.updatedAt?.toISOString() || o.createdAt?.toISOString() || new Date().toISOString()
+        }
+      ])
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 10);
+
+    return {
+      totalRevenue,
+      ordersCount,
+      pendingOrdersCount,
+      dailyStats,
+      recentActivity
+    };
   }
 }
 
