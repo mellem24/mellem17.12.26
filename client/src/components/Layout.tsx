@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children, showNavbar = true }: { children: React.ReactNode, showNavbar?: boolean }) {
   const { user, logout } = useAuth();
   const { data: profile } = useCurrentProfile();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -63,7 +63,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     },
   ];
 
-  if (!user) return <>{children}</>;
+  if (!showNavbar) return <div className="animate-enter">{children}</div>;
+
+  if (!user) return <div className="animate-enter">{children}</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">

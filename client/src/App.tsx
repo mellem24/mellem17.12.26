@@ -78,19 +78,10 @@ function Router() {
 
   if (isLoading) return <div className="h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
-  if (!user) {
-    return (
-      <Switch>
-        <Route path="/" component={Landing} />
-        <Route component={() => { window.location.href = "/api/login"; return null; }} />
-      </Switch>
-    );
-  }
-
   return (
-    <Layout>
+    <Layout showNavbar={!!user}>
       <Switch>
-        <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
+        <Route path="/" component={user ? () => <ProtectedRoute component={Dashboard} /> : Landing} />
         <Route path="/register" component={Register} />
         
         <Route path="/marketplace" component={() => <ProtectedRoute component={Marketplace} allowedRoles={['buyer']} />} />
