@@ -26,6 +26,7 @@ export default function DesignerDashboard() {
     { title: "Лента", count: inboxOrders.length, icon: AlertCircle, color: "text-blue-500" },
     { title: "В работе", count: activeOrders.length, icon: PlayCircle, color: "text-orange-500" },
     { title: "Готово", count: completedOrders.length, icon: CheckCircle2, color: "text-green-500" },
+    { title: "За сегодня", count: \`\${completedOrders.reduce((sum, o) => sum + Number(o.totalAmount), 0)} ₽\`, icon: CheckCircle2, color: "text-primary" },
   ];
 
   return (
@@ -113,32 +114,55 @@ function OrderCard({ order, onClick }: { order: any; onClick: () => void }) {
     completed: "Завершен",
   };
 
+  const metadata = order.items[0]?.metadata;
+
   return (
     <Card className="hover-elevate cursor-pointer" onClick={onClick}>
       <CardContent className="p-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold">
+            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold shrink-0">
               #{order.id}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold">{order.items[0]?.product.name || "Заказ"}</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-bold truncate">{order.items[0]?.product.name || "Заказ"}</h3>
                 <Badge variant="outline">{statusLabels[order.status] || order.status}</Badge>
               </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                Покупатель: {order.buyer.firstName} {order.buyer.lastName}
+              <p className="text-sm text-muted-foreground mt-1 truncate">
+                Бизнес: {order.buyer.businessName}
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <div className="font-bold">{Number(order.totalAmount).toLocaleString()} ₽</div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+
+          <div className="flex items-center justify-between md:flex-col md:items-end gap-2">
+            <div className="font-bold text-lg whitespace-nowrap">{Number(order.totalAmount).toLocaleString()} ₽</div>
+            <div className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
               <Clock className="h-3 w-3" />
               {new Date(order.createdAt).toLocaleDateString('ru-RU')}
             </div>
           </div>
         </div>
+
+        {metadata?.notes && (
+          <div className="mt-4 p-3 bg-muted rounded-md text-sm border-l-4 border-primary">
+            <p className="font-semibold mb-1">Техзадание:</p>
+            <p className="text-muted-foreground italic">{metadata.notes}</p>
+          </div>
+        )}
+
+        {metadata?.photos && metadata.photos.length > 0 && (
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+            {metadata.photos.map((photo: string, i: number) => (
+              <img 
+                key={i} 
+                src={photo} 
+                alt="Reference" 
+                className="h-16 w-16 object-cover rounded-md border"
+              />
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
