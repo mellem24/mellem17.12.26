@@ -50,12 +50,6 @@ export default function Layout({ children, showNavbar = true }: { children: Reac
       show: profile?.role === "buyer" || profile?.role === "supplier"
     },
     { 
-      label: "Заказы (Ретушь)", 
-      href: "/", 
-      icon: ShoppingBag,
-      show: profile?.role === "designer"
-    },
-    { 
       label: "Профили", 
       href: "/admin/profiles", 
       icon: Users,

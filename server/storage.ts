@@ -269,6 +269,38 @@ export class DatabaseStorage implements IStorage {
     const admin = await db.query.users.findFirst();
     if (!admin) return;
 
+    // Create test designer orders
+    const testBuyer = await db.query.users.findFirst({ where: eq(users.email, "buyer@test.ru") });
+    if (testBuyer) {
+      const existingOrders = await db.select().from(orders).where(eq(orders.buyerId, testBuyer.id));
+      if (existingOrders.length < 5) {
+        // Seed some diverse orders for the designer
+        const products_list = await db.select().from(products).limit(5);
+        if (products_list.length > 0) {
+          const statuses = ["confirmed", "processing", "design_ready", "pending_approval", "design_approved", "completed"];
+          for (const status of statuses) {
+             const [newOrder] = await db.insert(orders).values({
+               buyerId: testBuyer.id,
+               supplierId: admin.id,
+               status: status as any,
+               totalAmount: (Math.random() * 5000 + 1000).toFixed(2),
+             }).returning();
+
+             await db.insert(orderItems).values({
+               orderId: newOrder.id,
+               productId: products_list[0].id,
+               quantity: 1,
+               priceAtTime: products_list[0].price,
+               metadata: {
+                 notes: "Тестовое ТЗ: Сделать ретушь, убрать блики, заменить фон на художественный.",
+                 photos: ["https://images.unsplash.com/photo-1544005313-94ddf0286df2"]
+               }
+             });
+          }
+        }
+      }
+    }
+
     const keramoData = [
       { name: "Керамогранит 13х18 (XS)", price: "1000", sku: "KG-1318" },
       { name: "Керамогранит 18х24 (XS)", price: "1800", sku: "KG-1824" },
