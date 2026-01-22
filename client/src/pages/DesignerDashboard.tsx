@@ -3,13 +3,17 @@ import { useOrders } from "@/hooks/use-orders";
 import { useCurrentProfile } from "@/hooks/use-current-profile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle } from "lucide-react";
+import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload } from "lucide-react";
 import { useLocation } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DesignerDashboard() {
   const { data: orders, isLoading } = useOrders();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   if (isLoading) {
     return (
@@ -19,8 +23,25 @@ export default function DesignerDashboard() {
     );
   }
 
-  const inboxOrders = orders?.filter(o => o.status === 'processing' || o.status === 'confirmed') || [];
-  const activeOrders = orders?.filter(o => o.status === 'design_ready' || o.status === 'pending_approval') || [];
+  const handleUpdateStatus = async (orderId: number, status: string) => {
+    try {
+      await apiRequest('PATCH', `/api/orders/${orderId}/status`, { status });
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      toast({
+        title: "Статус обновлен",
+        description: `Заказ #${orderId} теперь в статусе: ${status}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось обновить статус заказа",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const inboxOrders = orders?.filter(o => o.status === 'confirmed') || [];
+  const activeOrders = orders?.filter(o => o.status === 'processing' || o.status === 'design_ready' || o.status === 'pending_approval') || [];
   const completedOrders = orders?.filter(o => o.status === 'design_approved' || o.status === 'completed') || [];
 
   const stats = [
@@ -67,7 +88,14 @@ export default function DesignerDashboard() {
             </Card>
           ) : (
             inboxOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onClick={() => setLocation(`/orders?id=${order.id}`)} />
+              <OrderCard 
+                key={order.id} 
+                order={order} 
+                type="inbox"
+                onAccept={() => handleUpdateStatus(order.id, 'processing')}
+                onReject={() => handleUpdateStatus(order.id, 'cancelled')}
+                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+              />
             ))
           )}
         </TabsContent>
@@ -81,7 +109,12 @@ export default function DesignerDashboard() {
             </Card>
           ) : (
             activeOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onClick={() => setLocation(`/orders?id=${order.id}`)} />
+              <OrderCard 
+                key={order.id} 
+                order={order} 
+                type="active"
+                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+              />
             ))
           )}
         </TabsContent>
@@ -95,7 +128,12 @@ export default function DesignerDashboard() {
             </Card>
           ) : (
             completedOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onClick={() => setLocation(`/orders?id=${order.id}`)} />
+              <OrderCard 
+                key={order.id} 
+                order={order} 
+                type="completed"
+                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+              />
             ))
           )}
         </TabsContent>
@@ -104,7 +142,7 @@ export default function DesignerDashboard() {
   );
 }
 
-function OrderCard({ order, onClick }: { order: any; onClick: () => void }) {
+function OrderCard({ order, type, onAccept, onReject, onClick }: { order: any; type: 'inbox' | 'active' | 'completed'; onAccept?: () => void; onReject?: () => void; onClick: () => void }) {
   const statusLabels: Record<string, string> = {
     new: "Новый",
     confirmed: "Подтвержден",
@@ -118,7 +156,7 @@ function OrderCard({ order, onClick }: { order: any; onClick: () => void }) {
   const metadata = order.items[0]?.metadata;
 
   return (
-    <Card className="hover-elevate cursor-pointer" onClick={onClick}>
+    <Card className="hover-elevate">
       <CardContent className="p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -164,6 +202,33 @@ function OrderCard({ order, onClick }: { order: any; onClick: () => void }) {
             ))}
           </div>
         )}
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          {type === 'inbox' && (
+            <>
+              <Button size="sm" onClick={onAccept} className="bg-green-600 hover:bg-green-700 text-white">
+                <Check className="h-4 w-4 mr-2" />
+                Принять
+              </Button>
+              <Button size="sm" variant="destructive" onClick={onReject}>
+                <X className="h-4 w-4 mr-2" />
+                Отказаться
+              </Button>
+            </>
+          )}
+          
+          {type === 'active' && (
+            <Button size="sm" onClick={onClick} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Upload className="h-4 w-4 mr-2" />
+              Загрузить эскиз
+            </Button>
+          )}
+
+          <Button size="sm" variant="outline" onClick={onClick}>
+            <Eye className="h-4 w-4 mr-2" />
+            Подробнее
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
