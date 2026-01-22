@@ -80,7 +80,7 @@ export default function Landing() {
                 <div className="flex flex-col sm:flex-row gap-4 pt-4">
                   <a href="/api/login">
                     <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl">
-                      Начать <ArrowRight className="ml-2 w-5 h-5" />
+                      Войти через Replit <ArrowRight className="ml-2 w-5 h-5" />
                     </Button>
                   </a>
                   <Button 
