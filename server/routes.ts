@@ -186,6 +186,7 @@ export async function registerRoutes(
     let allowed = false;
     if (profile.role === "admin") allowed = true;
     else if (profile.role === "supplier" && order.supplierId === req.user.claims.sub) allowed = true;
+    else if (profile.role === "designer") allowed = true;
     else if (profile.role === "buyer" && order.buyerId === req.user.claims.sub && status === "cancelled" && order.status === "new") allowed = true;
 
     if (!allowed) return res.status(403).json({ message: "Forbidden state change" });
