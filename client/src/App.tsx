@@ -28,8 +28,7 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: any
   }
 
   if (!user) {
-    window.location.href = "/api/login";
-    return null;
+    return <Landing />;
   }
 
   if (!profile) {
@@ -94,7 +93,12 @@ function Router() {
         <Route path="/admin/profiles" component={() => <ProtectedRoute component={AdminProfiles} allowedRoles={['admin']} />} />
         <Route path="/admin/orders" component={() => <ProtectedRoute component={Orders} allowedRoles={['admin']} />} />
         
-        <Route component={NotFound} />
+        <Route path="/:rest*">
+          {(params) => {
+            if (!user) return <Landing />;
+            return <NotFound />;
+          }}
+        </Route>
       </Switch>
     </Layout>
   );
