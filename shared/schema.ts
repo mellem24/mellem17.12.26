@@ -22,7 +22,7 @@ import { users } from "./models/auth";
 export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id), // Link to auth user
-  role: text("role", { enum: ["admin", "supplier", "buyer"] }).notNull().default("buyer"),
+  role: text("role", { enum: ["admin", "supplier", "buyer", "designer"] }).notNull().default("buyer"),
   status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
   businessName: text("business_name"),
   tin: text("tin"), // Tax Identification Number

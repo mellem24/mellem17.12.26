@@ -18,6 +18,8 @@ import Orders from "@/pages/Orders";
 import AdminProfiles from "@/pages/AdminProfiles";
 import NotFound from "@/pages/not-found";
 
+import DesignerDashboard from "@/pages/DesignerDashboard";
+
 function ProtectedRoute({ component: Component, allowedRoles }: { component: any, allowedRoles?: string[] }) {
   const { user, isLoading: authLoading } = useAuth();
   const { data: profile, isLoading: profileLoading } = useCurrentProfile();
@@ -74,13 +76,18 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: any
 
 function Router() {
   const { user, isLoading } = useAuth();
+  const { data: profile } = useCurrentProfile();
 
   if (isLoading) return <div className="h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
   return (
     <Layout showNavbar={!!user}>
       <Switch>
-        <Route path="/" component={user ? () => <ProtectedRoute component={Dashboard} /> : Landing} />
+        <Route path="/" component={
+          user 
+            ? (profile?.role === 'designer' ? DesignerDashboard : () => <ProtectedRoute component={Dashboard} />)
+            : Landing
+        } />
         <Route path="/register" component={Register} />
         
         <Route path="/marketplace" component={() => <ProtectedRoute component={Marketplace} allowedRoles={['buyer']} />} />

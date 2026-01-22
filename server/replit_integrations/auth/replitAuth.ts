@@ -132,6 +132,7 @@ export async function setupAuth(app: Express) {
     const testAccounts: Record<string, { sub: string, email: string, first_name: string, last_name: string, role: string }> = {
       "покупатель": { sub: "test-buyer-id", email: "buyer@test.ru", first_name: "Тестовый", last_name: "Покупатель", role: "buyer" },
       "поставщик": { sub: "test-supplier-id", email: "supplier@test.ru", first_name: "Тестовый", last_name: "Поставщик", role: "supplier" },
+      "дизайнер": { sub: "test-designer-id", email: "designer@test.ru", first_name: "Тестовый", last_name: "Дизайнер", role: "designer" },
       "админ": { sub: "test-admin-id", email: "admin@test.ru", first_name: "Тестовый", last_name: "Админ", role: "admin" }
     };
 

@@ -100,7 +100,7 @@ export default function Landing() {
                   </div>
                   <form onSubmit={handleTestLogin} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="username">Логин (покупатель/поставщик/админ)</Label>
+                      <Label htmlFor="username">Логин (покупатель/поставщик/дизайнер/админ)</Label>
                       <Input
                         id="username"
                         value={username}

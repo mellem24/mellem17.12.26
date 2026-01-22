@@ -29,7 +29,7 @@ export default function Layout({ children, showNavbar = true }: { children: Reac
       label: "Дашборд", 
       href: "/", 
       icon: LayoutDashboard,
-      show: profile?.role === "supplier" || profile?.role === "admin"
+      show: profile?.role === "supplier" || profile?.role === "admin" || profile?.role === "designer"
     },
     { 
       label: "Маркетплейс", 
