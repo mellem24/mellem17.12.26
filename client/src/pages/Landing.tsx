@@ -1,9 +1,49 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ArrowRight, ShieldCheck, Truck, BarChart3 } from "lucide-react";
-import heroImage from "@/assets/hero-placeholder.svg"; // Fallback if no image
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Landing() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showTestLogin, setShowTestLogin] = useState(false);
+  const { toast } = useToast();
+
+  const handleTestLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/login-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      
+      if (res.ok) {
+        window.location.href = "/";
+      } else {
+        const data = await res.json();
+        toast({
+          variant: "destructive",
+          title: "Ошибка входа",
+          description: data.message || "Неверный логин или пароль",
+        });
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Ошибка",
+        description: "Не удалось подключиться к серверу",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Navbar */}
@@ -35,16 +75,64 @@ export default function Landing() {
                 Mellem объединяет премиальных поставщиков с проверенными профессиональными покупателями. 
                 Оптимизируйте закупки, управляйте заказами и развивайте свой бизнес безопасно.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <a href="/api/login">
-                  <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl">
-                    Начать <ArrowRight className="ml-2 w-5 h-5" />
+              
+              {!showTestLogin ? (
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  <a href="/api/login">
+                    <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl">
+                      Начать <ArrowRight className="ml-2 w-5 h-5" />
+                    </Button>
+                  </a>
+                  <Button 
+                    variant="outline" 
+                    size="lg" 
+                    className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl border-2"
+                    onClick={() => setShowTestLogin(true)}
+                  >
+                    Тестовый вход
                   </Button>
-                </a>
-                <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-2xl border-2">
-                  Посмотреть демо
-                </Button>
-              </div>
+                </div>
+              ) : (
+                <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100 shadow-sm max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="font-bold text-lg">Тестовый вход</h3>
+                    <Button variant="ghost" size="sm" onClick={() => setShowTestLogin(false)}>Отмена</Button>
+                  </div>
+                  <form onSubmit={handleTestLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="username">Логин (покупатель/поставщик/админ)</Label>
+                      <Input
+                        id="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="покупатель"
+                        required
+                        className="bg-white"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Пароль</Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="1234"
+                        required
+                        className="bg-white"
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      className="w-full" 
+                      disabled={isLoading}
+                    >
+                      {isLoading ? "Вход..." : "Войти"}
+                    </Button>
+                    <p className="text-xs text-muted-foreground text-center">Пароль для всех аккаунтов: 1234</p>
+                  </form>
+                </div>
+              )}
               
               <div className="flex items-center gap-6 pt-8 text-sm font-medium text-muted-foreground">
                 <div className="flex items-center gap-2">
@@ -60,17 +148,13 @@ export default function Landing() {
 
             <div className="relative hidden lg:block">
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent rounded-[3rem] blur-3xl -z-10" />
-              {/* Abstract dashboard representation */}
               <div className="relative rounded-[2rem] overflow-hidden border border-gray-200 shadow-2xl shadow-gray-200/50 bg-white">
-                {/* Use a placeholder or Unsplash image */}
-                {/* business meeting office modern */}
                 <img 
                   src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80" 
                   alt="Modern B2B Platform" 
                   className="w-full h-auto object-cover opacity-90 hover:scale-105 transition-transform duration-700"
                 />
                 
-                {/* Floating UI Card Element */}
                 <div className="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur-xl p-6 rounded-2xl border border-white/50 shadow-lg">
                   <div className="flex items-center gap-4 mb-4">
                     <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">ДП</div>
