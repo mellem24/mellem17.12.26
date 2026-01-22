@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useOrders } from "@/hooks/use-orders";
+import { useCurrentProfile } from "@/hooks/use-current-profile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -26,7 +27,7 @@ export default function DesignerDashboard() {
     { title: "Лента", count: inboxOrders.length, icon: AlertCircle, color: "text-blue-500" },
     { title: "В работе", count: activeOrders.length, icon: PlayCircle, color: "text-orange-500" },
     { title: "Готово", count: completedOrders.length, icon: CheckCircle2, color: "text-green-500" },
-    { title: "За сегодня", count: \`\${completedOrders.reduce((sum, o) => sum + Number(o.totalAmount), 0)} ₽\`, icon: CheckCircle2, color: "text-primary" },
+    { title: "За сегодня", count: `${completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0)} ₽`, icon: CheckCircle2, color: "text-primary" },
   ];
 
   return (
