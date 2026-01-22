@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mellem CRM — Кабинет дизайнера (прототип)</title>
+  <style>
+    :root{
+      --bg:#0f1115;            /* фон приложения (тёмный, как у такси-драйвера)*/
+      --panel:#161a20;         /* панели/карточки */
+      --panel-2:#1d222b;       /* вторичный */
+      --text:#e9edf3;          /* основной текст */
+      --sub:#9aa4b2;           /* вторичный текст */
+      --brand:#ffd400;         /* жёлтая кнопка как у ЯТ */
+      --ok:#2ecc71;
+      --warn:#ff9f0a;
+      --danger:#ff4d4f;
+      --accent:#6ea8fe;
+      --chip:#252b36;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+    .app{
+      max-width:420px; /* мобильная ширина */
+      margin:0 auto;
+      min-height:100dvh;
+      display:flex; flex-direction:column;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex; align-items:center; gap:12px;
+      padding:14px 16px; position:sticky; top:0; z-index:10;
+      background:linear-gradient(180deg, rgba(15,17,21,.95), rgba(15,17,21,.75) 70%, rgba(15,17,21,0));
+      backdrop-filter:saturate(120%) blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .burger{width:28px; height:28px; border-radius:9px; background:var(--panel-2); display:grid; place-items:center}
+    .burger:before{content:"≡"; color:var(--text); font-size:18px; opacity:.9}
+    .title{font-weight:700; letter-spacing:.2px}
+    .status-pill{margin-left:auto; padding:8px 12px; border-radius:999px; font-size:12px; background:#172017; color:#86f3a2; border:1px solid #244a2f}
+    .status-pill.off{background:#2a2020; color:#ffb3b3; border-color:#503131}
+
+    /* Map placeholder */
+    .map{
+      height:220px; margin:12px 16px 8px; border-radius:20px;
+      position:relative; overflow:hidden; background:linear-gradient(135deg,#1a1f27,#141922);
+      box-shadow: var(--shadow);
+    }
+    .map:before{ /* сетка-"карта" */
+      content:""; position:absolute; inset:-40% -40% 0; opacity:.22;
+      background-image: repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 48px),
+                        repeating-linear-gradient(90deg, #fff2 0 1px, transparent 1px 48px);
+      transform: rotate(7deg) scale(1.2);
+    }
+    .pin{position:absolute; width:22px; height:22px; background:#59f; border-radius:50%; box-shadow:0 0 0 6px #59f2; left:48%; top:44%}
+
+    /* Tabs */
+    .tabs{display:flex; gap:8px; padding:0 16px 10px}
+    .tab{flex:1; text-align:center; padding:10px 10px; border-radius:12px; background:var(--panel-2); color:var(--sub); cursor:pointer; border:1px solid #ffffff12}
+    .tab.active{background:var(--panel); color:var(--text); border-color:#ffffff25}
+
+    /* list */
+    .list{padding:8px 16px 18px; display:flex; flex-direction:column; gap:12px}
+    .card{
+      background:var(--panel); border:1px solid #ffffff14; border-radius:var(--radius);
+      padding:14px; box-shadow:var(--shadow);
+    }
+    .order-head{display:flex; gap:12px; align-items:center}
+    .thumb{width:60px; height:60px; border-radius:14px; background:linear-gradient(135deg,#4b5563,#1f2937); flex:0 0 auto; overflow:hidden; display:grid; place-items:center}
+    .thumb span{font-size:22px; opacity:.7}
+    .oh-main{flex:1}
+    .oh-row1{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+    .tag{font-size:11px; padding:4px 8px; border-radius:999px; background:var(--chip); color:var(--sub); border:1px solid #ffffff0f}
+    .price{margin-left:auto; font-weight:700}
+    .title{font-size:16px}
+    .sub{color:var(--sub); font-size:13px}
+    .meta{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+    .chip{background:var(--chip); color:var(--sub); padding:6px 10px; border-radius:999px; border:1px solid #ffffff12; font-size:12px}
+    .sum{margin-left:auto; font-weight:700}
+
+    .actions{display:flex; gap:10px; margin-top:12px}
+    .btn{flex:1; padding:12px 10px; border-radius:12px; background:#232a34; border:1px solid #ffffff12; color:var(--text); cursor:pointer; font-weight:600}
+    .btn.accept{background:var(--brand); color:#111}
+    .btn.work{background:#263241; color:#d7e7ff; border-color:#35507a}
+    .btn.finish{background:#1e2a22; color:#c8f9d3; border-color:#335c45}
+    .btn.cancel{background:#2a1c1c; color:#ffc8c8; border-color:#5e2c2c}
+    .btn:active{transform:translateY(1px)}
+
+    /* Bottom bar */
+    .bottombar{position:sticky; bottom:0; z-index:20; margin-top:auto;}
+    .bb-wrap{margin:10px 16px 16px; background:var(--panel); border:1px solid #ffffff12; border-radius:16px; padding:12px 12px; display:flex; align-items:center; gap:10px}
+    .switch{margin-left:auto}
+    .switch input{display:none}
+    .switch label{display:inline-block; width:62px; height:34px; background:#2a323d; border-radius:999px; position:relative; border:1px solid #ffffff12; cursor:pointer}
+    .switch label:after{content:""; position:absolute; width:26px; height:26px; border-radius:50%; left:4px; top:3px; background:#99a8bd; transition:.2s}
+    .switch input:checked + label{background:#d2a900}
+    .switch input:checked + label:after{left:32px; background:#000}
+
+    .bb-earn{font-weight:700}
+    .bb-sub{font-size:12px; color:var(--sub)}
+
+    /* modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; place-items:end center; padding:16px; z-index:50}
+    .sheet{width:100%; max-width:420px; background:var(--panel); border:1px solid #ffffff18; border-radius:20px; padding:16px; box-shadow:var(--shadow)}
+    .sheet h3{margin:6px 0 10px}
+
+    .empty{opacity:.6; padding:28px; text-align:center; border:1px dashed #ffffff22; border-radius:16px}
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="burger" title="Меню"></div>
+    <div class="title">Mellem CRM</div>
+    <div class="status-pill off" id="onlineBadge">Вне линии</div>
+  </div>
+
+  <div class="map">
+    <div class="pin" title="Точка приёма"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="inbox">Лента</div>
+    <div class="tab" data-tab="active">В работе</div>
+    <div class="tab" data-tab="done">Завершено</div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="bottombar">
+    <div class="bb-wrap">
+      <div>
+        <div class="bb-earn" id="earn">0 ₽</div>
+        <div class="bb-sub">Заработок за сегодня</div>
+      </div>
+      <div class="switch" title="На линию / Вне линии">
+        <input type="checkbox" id="onoff">
+        <label for="onoff"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal sheet -->
+  <div class="modal" id="modal">
+    <div class="sheet" id="sheet">
+      <!-- наполняется скриптом -->
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = (sel,root=document)=>root.querySelector(sel);
+  const $$ = (sel,root=document)=>Array.from(root.querySelectorAll(sel));
+
+  const listEl = $('#list');
+  const earnEl = $('#earn');
+  const onoff = $('#onoff');
+  const badge = $('#onlineBadge');
+  const modal = $('#modal');
+  const sheet = $('#sheet');
+  const tabs = $('#tabs');
+
+  const STORAGE_KEY = 'mellem-cabinet-state-v1';
+
+  const state = load() || {
+    online:false,
+    earnings:0,
+    orders:{inbox:[], active:[], done:[]}
+  };
+
+  // шаблон генерации задач
+  const taskPool = [
+    {title:'Новая задача', chips:['Корректировка','Замена фото'], base:240, extras:[35,120]},
+    {title:'Ретушь портрета', chips:['Улучшение кожи','Цветокор'], base:300, extras:[60,90]},
+    {title:'Замена фона', chips:['Фон: черный','Без рамки'], base:220, extras:[0,0]},
+    {title:'Подготовка к печати', chips:['35×50 см','Профиль CMYK'], base:260, extras:[45]},
+    {title:'Корректировка', chips:['Исправить блики','Подровнять плечо'], base:120, extras:[35]},
+  ];
+
+  function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+  function mkOrder(){
+    const t = taskPool[rand(0,taskPool.length-1)];
+    const id = 'ord_' + Date.now() + '_' + rand(100,999);
+    const extras = t.extras.filter(v=>v>0);
+    const sum = t.base + extras.reduce((a,b)=>a+b,0);
+    return {
+      id,
+      title:t.title,
+      chips:t.chips,
+      base:t.base,
+      extras,
+      sum,
+      eta: rand(8,25)+' мин',
+      created: Date.now(),
+      thumb: '👤',
+      note: 'Фото: портрет, фон — чёрный, печать 35×50'
+    };
+  }
+
+  // Подписки на элементы
+  onoff.addEventListener('change',()=>{
+    state.online = onoff.checked; save();
+    badge.classList.toggle('off',!state.online);
+    badge.textContent = state.online ? 'На линии' : 'Вне линии';
+  });
+
+  tabs.addEventListener('click', (e)=>{
+    const t = e.target.closest('.tab'); if(!t) return;
+    $$('.tab',tabs).forEach(el=>el.classList.toggle('active',el===t));
+    render(t.dataset.tab);
+  });
+
+  listEl.addEventListener('click', (e)=>{
+    const card = e.target.closest('.card');
+    if(!card) return;
+    const id = card.dataset.id;
+    const bucket = card.dataset.bucket;
+    const order = state.orders[bucket].find(o=>o.id===id);
+    openSheet(order, bucket);
+  });
+
+  modal.addEventListener('click', (e)=>{
+    if(e.target===modal) closeSheet();
+  });
+
+  function openSheet(order, bucket){
+    sheet.innerHTML = sheetHtml(order, bucket);
+    modal.style.display='grid';
+    // кнопки
+    $('#take',sheet)?.addEventListener('click',()=>{move(order.id, bucket,'active'); closeSheet();});
+    $('#work',sheet)?.addEventListener('click',()=>{closeSheet();});
+    $('#done',sheet)?.addEventListener('click',()=>{move(order.id, bucket,'done'); state.earnings += order.sum; save(); closeSheet();});
+    $('#cancel',sheet)?.addEventListener('click',()=>{remove(order.id, bucket); save(); closeSheet();});
+  }
+  function closeSheet(){ modal.style.display='none'; }
+
+  function sheetHtml(o, bucket){
+    const canTake = bucket==='inbox';
+    const canFinish = bucket==='active';
+    const chips = o.chips.map(c=>`<span class="chip">${c}</span>`).join('');
+    const extras = o.extras.map(v=>`<span class="chip">+${v} ₽</span>`).join('');
+    return `
+      <div class="order-head">
+        <div class="thumb"><span>${o.thumb}</span></div>
+        <div class="oh-main">
+          <div class="oh-row1"><div class="title">${o.title}</div><div class="price sum">${o.sum} ₽</div></div>
+          <div class="sub">${o.note}</div>
+          <div class="meta" style="margin-top:8px">${chips} ${extras}</div>
+        </div>
+      </div>
+      <h3>Действия</h3>
+      <div class="actions">
+        ${canTake?'<button class="btn accept" id="take">Принять заказ</button>':''}
+        ${canFinish?'<button class="btn finish" id="done">Завершить</button>':''}
+        <button class="btn work" id="work">В работу</button>
+        <button class="btn cancel" id="cancel">Отмена</button>
+      </div>
+    `;
+  }
+
+  function remove(id, from){
+    state.orders[from] = state.orders[from].filter(x=>x.id!==id);
+    save(); render(activeTab());
+  }
+  function move(id, from, to){
+    const idx = state.orders[from].findIndex(x=>x.id===id);
+    if(idx<0) return;
+    const [o] = state.orders[from].splice(idx,1);
+    state.orders[to].unshift(o);
+    save(); render(to);
+  }
+
+  function cardHtml(o, bucket){
+    const chips = o.chips.slice(0,2).map(c=>`<span class="tag">${c}</span>`).join('');
+    const ext = o.extras.map(v=>`<span class="tag">+${v} ₽</span>`).join('');
+    let tagTxt = bucket==='inbox'?'Новая': bucket==='active'?'В работе':'Готово';
+    return `
+      <div class="card" data-id="${o.id}" data-bucket="${bucket}">
+        <div class="order-head">
+          <div class="thumb"><span>${o.thumb}</span></div>
+          <div class="oh-main">
+            <div class="oh-row1">
+              <span class="tag">${tagTxt}</span>
+              ${chips}
+              <span class="price">+${o.base} ₽</span>
+            </div>
+            <div class="sub">${o.title} • ${o.eta}</div>
+            <div class="meta">${ext}<span class="sum">Итого: ${o.sum} ₽</span></div>
+          </div>
+        </div>
+      </div>`
+  }
+
+  function render(bucket=activeTab()){
+    // вкладки
+    $$('.tab',tabs).forEach(el=>{
+      el.classList.toggle('active', el.dataset.tab===bucket)
+    })
+
+    const items = state.orders[bucket];
+    earnEl.textContent = (state.earnings||0).toLocaleString('ru-RU') + ' ₽';
+    onoff.checked = !!state.online;
+    badge.classList.toggle('off',!state.online);
+    badge.textContent = state.online ? 'На линии' : 'Вне линии';
+
+    if(!items.length){
+      listEl.innerHTML = `<div class="empty">${bucket==='inbox'?'Новых задач пока нет. Включите режим «На линии», чтобы получать заказы.':'Нет элементов'}</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(o=>cardHtml(o,bucket)).join('');
+  }
+
+  function activeTab(){
+    const t = $('.tab.active',tabs); return t?t.dataset.tab:'inbox';
+  }
+
+  // Имитация поступления заказов, пока пользователь "на линии"
+  let timer = setInterval(()=>{
+    if(!state.online) return;
+    if(state.orders.inbox.length>5) return; // не спамим
+    const n = Math.random()<0.6 ? 1 : 0; // иногда 0
+    for(let i=0;i<n;i++) state.orders.inbox.unshift(mkOrder());
+    save(); if(activeTab()==='inbox') render('inbox');
+  }, 3500);
+
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||''); }catch(e){ return null; } }
+
+  // начальные данные, если пусто
+  if(state.orders.inbox.length + state.orders.active.length + state.orders.done.length === 0){
+    state.orders.inbox = [mkOrder(), mkOrder(), mkOrder()];
+  }
+  render('inbox');
+})();
+</script>
+</body>
+</html>
