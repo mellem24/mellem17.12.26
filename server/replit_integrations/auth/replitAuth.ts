@@ -7,6 +7,7 @@ import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { authStorage } from "./storage";
+import { storage } from "../../storage";
 
 const getOidcConfig = memoize(
   async () => {
@@ -120,13 +121,58 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
-      res.redirect(
-        client.buildEndSessionUrl(config, {
-          client_id: process.env.REPL_ID!,
-          post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-        }).href
-      );
+      res.redirect("/");
     });
+  });
+
+  app.post("/api/login-test", async (req, res) => {
+    const { username, password } = req.body;
+    
+    // Test accounts mapping
+    const testAccounts: Record<string, { sub: string, email: string, first_name: string, last_name: string, role: string }> = {
+      "покупатель": { sub: "test-buyer-id", email: "buyer@test.ru", first_name: "Тестовый", last_name: "Покупатель", role: "buyer" },
+      "поставщик": { sub: "test-supplier-id", email: "supplier@test.ru", first_name: "Тестовый", last_name: "Поставщик", role: "supplier" },
+      "админ": { sub: "test-admin-id", email: "admin@test.ru", first_name: "Тестовый", last_name: "Админ", role: "admin" }
+    };
+
+    const account = testAccounts[username];
+    if (account && password === "1234") {
+      const claims = {
+        sub: account.sub,
+        email: account.email,
+        first_name: account.first_name,
+        last_name: account.last_name,
+        exp: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60)
+      };
+
+      const user = {
+        claims,
+        access_token: "test-token",
+        expires_at: claims.exp
+      };
+
+      await upsertUser(claims);
+      
+      // Ensure profile exists with correct role
+      const profile = await storage.getProfile(account.sub);
+      if (!profile) {
+        await storage.createProfile({
+          userId: account.sub,
+          role: account.role,
+          businessName: `${account.first_name} Бизнес`,
+          status: "approved",
+          contactPhone: "+70000000000",
+          address: "Тестовый адрес"
+        } as any);
+      }
+
+      req.login(user, (err) => {
+        if (err) return res.status(500).json({ message: "Login failed" });
+        return res.json({ message: "Logged in" });
+      });
+    } else {
+      res.status(401).json({ message: "Неверный логин или пароль" });
+    }
   });
 }
 
