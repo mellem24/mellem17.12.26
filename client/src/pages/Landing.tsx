@@ -51,9 +51,16 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <span className="font-display font-extrabold text-2xl text-primary tracking-tight">Mellem</span>
           <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              className="font-semibold"
+              onClick={() => setShowTestLogin(true)}
+            >
+              Войти
+            </Button>
             <a href="/api/login">
               <Button size="lg" className="font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
-                Войти / Регистрация
+                Регистрация
               </Button>
             </a>
           </div>
