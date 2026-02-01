@@ -268,5 +268,6 @@ async function seedDatabase() {
     await storage.createCategory({ name: "Церемониальные услуги", slug: "services", description: "Транспортировка, музыка и распорядители" });
     await storage.createCategory({ name: "Цветы и декор", slug: "flowers", description: "Венки, букеты и оформление зала" });
     await storage.createCategory({ name: "Памятники", slug: "monuments", description: "Надгробия из гранита и мрамора" });
+    await storage.createCategory({ name: "Фотокерамика", slug: "photo-ceramics", description: "Керамогранит и стекло" });
   }
 }
