@@ -6,12 +6,13 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Loader2, Send, CheckCircle2, MessageSquare, ChevronDown, ChevronUp } from "lucide-react";
+import { Loader2, Send, CheckCircle2, MessageSquare, ChevronDown, ChevronUp, Image as ImageIcon, X } from "lucide-react";
 import { useState } from "react";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useUpload } from "@/hooks/use-upload";
 import { Textarea } from "@/components/ui/textarea";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Orders() {
   const { data: profile } = useCurrentProfile();
@@ -22,6 +23,7 @@ export default function Orders() {
   const { getUploadParameters } = useUpload();
   const [messageText, setMessageText] = useState<Record<number, string>>({});
   const [openOrders, setOpenOrders] = useState<Record<number, boolean>>({});
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const toggleOrder = (id: number) => {
     setOpenOrders(prev => ({ ...prev, [id]: !prev[id] }));
@@ -197,10 +199,12 @@ export default function Orders() {
                               {msg.attachments && msg.attachments.length > 0 && (
                                 <div className="mt-2 grid grid-cols-2 gap-2">
                                   {msg.attachments.map((url: string, idx: number) => (
-                                    <div key={idx} className="rounded border overflow-hidden bg-gray-50 group relative">
+                                    <div key={idx} className="rounded border overflow-hidden bg-gray-50 group relative cursor-zoom-in" onClick={() => setPreviewImage(url)}>
                                       <img src={url} alt="Эскиз" className="w-full h-24 object-contain" />
                                       <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-white/90 text-black px-1.5 py-0.5 rounded shadow">Открыть</a>
+                                        <span className="text-[10px] bg-white/90 text-black px-1.5 py-0.5 rounded shadow flex items-center gap-1">
+                                          <ImageIcon className="w-3 h-3" /> Просмотр
+                                        </span>
                                       </div>
                                     </div>
                                   ))}
@@ -262,6 +266,28 @@ export default function Orders() {
           </div>
         )}
       </div>
+
+      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
+        <DialogContent className="max-w-5xl p-0 overflow-hidden bg-black/95 border-0">
+          <div className="relative w-full h-[80vh] flex items-center justify-center">
+            {previewImage && (
+              <img 
+                src={previewImage} 
+                alt="Просмотр макета" 
+                className="max-w-full max-h-full object-contain"
+              />
+            )}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="absolute top-4 right-4 text-white hover:bg-white/20"
+              onClick={() => setPreviewImage(null)}
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

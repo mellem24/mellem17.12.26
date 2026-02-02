@@ -1,19 +1,22 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useOrders } from "@/hooks/use-orders";
-import { useCurrentProfile } from "@/hooks/use-current-profile";
+import { useCurrentProfile } from "@/hooks/use-profiles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload } from "lucide-react";
+import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 export default function DesignerDashboard() {
   const { data: orders, isLoading } = useOrders();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -133,16 +136,39 @@ export default function DesignerDashboard() {
                 order={order} 
                 type="completed"
                 onClick={() => setLocation(`/orders?id=${order.id}`)} 
+                onPreview={setPreviewImage}
               />
             ))
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
+        <DialogContent className="max-w-5xl p-0 overflow-hidden bg-black/95 border-0">
+          <div className="relative w-full h-[80vh] flex items-center justify-center">
+            {previewImage && (
+              <img 
+                src={previewImage} 
+                alt="Просмотр" 
+                className="max-w-full max-h-full object-contain"
+              />
+            )}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="absolute top-4 right-4 text-white hover:bg-white/20"
+              onClick={() => setPreviewImage(null)}
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function OrderCard({ order, type, onAccept, onReject, onClick }: { order: any; type: 'inbox' | 'active' | 'completed'; onAccept?: () => void; onReject?: () => void; onClick: () => void }) {
+function OrderCard({ order, type, onAccept, onReject, onClick, onPreview }: { order: any; type: 'inbox' | 'active' | 'completed'; onAccept?: () => void; onReject?: () => void; onClick: () => void; onPreview: (url: string) => void }) {
   const statusLabels: Record<string, string> = {
     new: "Новый",
     confirmed: "Подтвержден",
@@ -197,7 +223,8 @@ function OrderCard({ order, type, onAccept, onReject, onClick }: { order: any; t
                 key={i} 
                 src={photo} 
                 alt="Reference" 
-                className="h-16 w-16 object-cover rounded-md border"
+                className="h-16 w-16 object-cover rounded-md border cursor-zoom-in hover:opacity-80 transition-opacity"
+                onClick={() => onPreview(photo)}
               />
             ))}
           </div>
