@@ -70,11 +70,13 @@ export default function Dashboard() {
           <h1 className="text-3xl font-display font-bold text-foreground">Панель управления</h1>
           <p className="text-muted-foreground">Обзор ваших продаж и активности за последнее время</p>
         </div>
-        <Link href="/products">
-          <Button className="shadow-lg shadow-primary/20">
-            Добавить товар
-          </Button>
-        </Link>
+        {(profile?.role === "supplier" || profile?.role === "admin") && (
+          <Link href="/products">
+            <Button className="shadow-lg shadow-primary/20">
+              Добавить товар
+            </Button>
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

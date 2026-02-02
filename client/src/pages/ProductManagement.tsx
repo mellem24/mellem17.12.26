@@ -30,7 +30,7 @@ const productFormSchema = insertProductSchema.extend({
 
 export default function ProductManagement() {
   const { data: profile } = useCurrentProfile();
-  const { data: products, isLoading } = useProducts({ supplierId: String(profile?.id) });
+  const { data: products, isLoading } = useProducts({ supplierId: profile ? String(profile.userId) : undefined });
   const { mutate: deleteProduct } = useDeleteProduct();
   const { toast } = useToast();
 

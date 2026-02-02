@@ -87,8 +87,9 @@ export async function registerRoutes(
 
   app.post(api.products.create.path, isAuthenticated, async (req: any, res) => {
     const profile = await storage.getProfile(req.user.claims.sub);
+    // Allow admin to create products too (as a supplier for their own items)
     if (!profile || (profile.role !== "supplier" && profile.role !== "admin")) {
-      return res.status(403).json({ message: "Only suppliers can create products" });
+      return res.status(403).json({ message: "Only suppliers and admins can create products" });
     }
     if (profile.status !== "approved") return res.status(403).json({ message: "Account not approved" });
 
