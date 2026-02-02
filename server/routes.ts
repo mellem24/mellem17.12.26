@@ -78,7 +78,7 @@ export async function registerRoutes(
   app.get(api.products.list.path, async (req, res) => {
     const filters = {
       categoryId: req.query.categoryId ? Number(req.query.categoryId) : undefined,
-      supplierId: req.query.supplierId === "undefined" ? undefined : (req.query.supplierId as string | undefined),
+      supplierId: (req.query.supplierId === "undefined" || req.query.supplierId === "") ? undefined : (req.query.supplierId as string | undefined),
       search: req.query.search as string | undefined,
     };
     const products = await storage.getProducts(filters);

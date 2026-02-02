@@ -92,7 +92,9 @@ export class DatabaseStorage implements IStorage {
     const conditions = [];
 
     if (filters?.categoryId) conditions.push(eq(products.categoryId, filters.categoryId));
-    if (filters?.supplierId) conditions.push(eq(products.supplierId, filters.supplierId));
+    if (filters?.supplierId && filters.supplierId !== "undefined" && filters.supplierId !== "") {
+      conditions.push(eq(products.supplierId, filters.supplierId));
+    }
     
     if (conditions.length > 0) {
       // @ts-ignore
