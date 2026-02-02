@@ -30,9 +30,19 @@ const productFormSchema = insertProductSchema.extend({
 
 export default function ProductManagement() {
   const { data: profile } = useCurrentProfile();
-  const { data: products, isLoading } = useProducts({ supplierId: profile ? String(profile.userId) : undefined });
+  const { data: products, isLoading, error } = useProducts({ supplierId: profile ? String(profile.userId) : undefined });
   const { mutate: deleteProduct } = useDeleteProduct();
   const { toast } = useToast();
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <AlertCircle className="w-12 h-12 text-destructive mb-4" />
+        <h2 className="text-xl font-bold">Ошибка доступа</h2>
+        <p className="text-muted-foreground">У вас недостаточно прав для просмотра этого раздела или произошла ошибка загрузки.</p>
+      </div>
+    );
+  }
 
   const handleDelete = (id: number) => {
     if (confirm("Вы уверены, что хотите удалить этот товар?")) {

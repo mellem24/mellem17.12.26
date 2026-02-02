@@ -15,6 +15,11 @@ export default function Dashboard() {
   const { data: stats, isLoading } = useQuery({
     queryKey: [api.orders.getStats.path],
     enabled: !!profile && (profile.role === "supplier" || profile.role === "admin"),
+    queryFn: async () => {
+      const res = await fetch(api.orders.getStats.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch stats");
+      return res.json();
+    }
   });
 
   if (!profile) return null;
