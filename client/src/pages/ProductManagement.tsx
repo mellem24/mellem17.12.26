@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertProductSchema } from "@shared/schema";
 import { z } from "zod";
-import { Plus, Trash2, Package, Ruler, Hammer, Tag, DollarSign, ListOrdered, Info } from "lucide-react";
+import { Plus, Trash2, Package, Ruler, Hammer, Tag, DollarSign, ListOrdered, Info, AlertCircle } from "lucide-react";
 import { useCurrentProfile } from "@/hooks/use-profiles";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useState } from "react";
@@ -235,8 +235,8 @@ function ProductDialog() {
                           <Input 
                             type="number" 
                             {...field} 
-                            value={field.value ?? ""} 
-                            onChange={e => field.onChange(e.target.value === "" ? null : Number(e.target.value))} 
+                            value={field.value ?? 1} 
+                            onChange={e => field.onChange(e.target.value === "" ? 1 : Number(e.target.value))} 
                           />
                         </FormControl>
                         <FormMessage />
@@ -328,17 +328,18 @@ function ProductDialog() {
                       }),
                     });
                     const { uploadURL, objectPath } = await res.json();
-                    // Store objectPath somewhere to use after upload
                     return {
                       method: "PUT",
                       url: uploadURL,
                       headers: { "Content-Type": file.type },
+                      onSuccess: () => {
+                        const finalUrl = `https://storage.googleapis.com/${import.meta.env.VITE_OBJECT_STORAGE_BUCKET}/${objectPath}`;
+                        setUploadedImages(prev => [...prev, finalUrl]);
+                      }
                     };
                   }}
-                  onComplete={(result) => {
-                    // This is a placeholder since result handling depends on how the request was tracked
-                    // Ideally we'd get the final object URL here
-                    toast({ title: "Файл загружен" });
+                  onComplete={() => {
+                    toast({ title: "Файлы загружены" });
                   }}
                 >
                    <div className="w-24 h-24 border-2 border-dashed border-muted-foreground/25 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all">
