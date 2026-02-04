@@ -1,22 +1,26 @@
 import { useAuth } from "@/hooks/use-auth";
-import { useOrders } from "@/hooks/use-orders";
+import { useOrders, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useCurrentProfile } from "@/hooks/use-profiles";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon } from "lucide-react";
+import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon, MessageSquare, User, Calendar, ExternalLink } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 
 export default function DesignerDashboard() {
   const { data: orders, isLoading } = useOrders();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const { mutate: updateStatus } = useUpdateOrderStatus();
 
   if (isLoading) {
     return (
@@ -27,68 +31,100 @@ export default function DesignerDashboard() {
   }
 
   const handleUpdateStatus = async (orderId: number, status: string) => {
-    try {
-      await apiRequest('PATCH', `/api/orders/${orderId}/status`, { status });
-      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
-      toast({
-        title: "Статус обновлен",
-        description: `Заказ #${orderId} теперь в статусе: ${status}`,
-      });
-    } catch (error) {
-      toast({
-        title: "Ошибка",
-        description: "Не удалось обновить статус заказа",
-        variant: "destructive",
-      });
-    }
+    updateStatus({ id: orderId, status }, {
+      onSuccess: () => {
+        toast({
+          title: "Статус обновлен",
+          description: `Заказ #${orderId} теперь в статусе: ${status}`,
+        });
+        if (selectedOrder?.id === orderId) {
+          setSelectedOrder(null);
+        }
+      }
+    });
   };
 
   const inboxOrders = orders?.filter(o => o.status === 'confirmed') || [];
-  const activeOrders = orders?.filter(o => o.status === 'processing' || o.status === 'design_ready' || o.status === 'pending_approval') || [];
-  const completedOrders = orders?.filter(o => o.status === 'design_approved' || o.status === 'completed') || [];
+  const activeOrders = orders?.filter(o => ['processing', 'design_ready', 'pending_approval'].includes(o.status)) || [];
+  const completedOrders = orders?.filter(o => ['design_approved', 'completed'].includes(o.status)) || [];
 
   const stats = [
-    { title: "Лента", count: inboxOrders.length, icon: AlertCircle, color: "text-blue-500" },
-    { title: "В работе", count: activeOrders.length, icon: PlayCircle, color: "text-orange-500" },
-    { title: "Готово", count: completedOrders.length, icon: CheckCircle2, color: "text-green-500" },
-    { title: "За сегодня", count: `${completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0)} ₽`, icon: CheckCircle2, color: "text-primary" },
+    { 
+      title: "Новые", 
+      count: inboxOrders.length, 
+      icon: AlertCircle, 
+      color: "text-blue-500",
+      description: "Ожидают подтверждения" 
+    },
+    { 
+      title: "В работе", 
+      count: activeOrders.length, 
+      icon: PlayCircle, 
+      color: "text-orange-500",
+      description: "Текущие проекты" 
+    },
+    { 
+      title: "Завершено", 
+      count: completedOrders.length, 
+      icon: CheckCircle2, 
+      color: "text-green-500",
+      description: "Успешные макеты" 
+    },
   ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Кабинет дизайнера</h1>
-        <p className="text-muted-foreground">Управление макетами и ретушью</p>
+    <div className="p-8 space-y-8 bg-muted/30 min-h-screen">
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-4xl font-display font-bold text-foreground">Кабинет дизайнера</h1>
+          <p className="text-muted-foreground text-lg">Управление макетами и ретушью фотографий</p>
+        </div>
+        <div className="bg-white p-4 rounded-xl shadow-sm border flex items-center gap-4">
+          <div className="text-right">
+            <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Выручка за сегодня</p>
+            <p className="text-2xl font-display font-bold text-primary">
+              {completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0).toLocaleString()} ₽
+            </p>
+          </div>
+          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
+        </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.title}>
+          <Card key={stat.title} className="hover-elevate transition-all border-none shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
+              <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{stat.title}</CardTitle>
+              <div className={`p-2 rounded-lg ${stat.color.replace('text-', 'bg-').replace('500', '100')}`}>
+                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.count}</div>
+              <div className="text-3xl font-display font-bold">{stat.count}</div>
+              <p className="text-xs text-muted-foreground mt-1">{stat.description}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Tabs defaultValue="inbox" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="inbox">Лента ({inboxOrders.length})</TabsTrigger>
-          <TabsTrigger value="active">В работе ({activeOrders.length})</TabsTrigger>
-          <TabsTrigger value="completed">Завершено ({completedOrders.length})</TabsTrigger>
+      <Tabs defaultValue="inbox" className="space-y-6">
+        <TabsList className="bg-white p-1 rounded-xl shadow-sm border h-12">
+          <TabsTrigger value="inbox" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+            Лента ({inboxOrders.length})
+          </TabsTrigger>
+          <TabsTrigger value="active" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+            В работе ({activeOrders.length})
+          </TabsTrigger>
+          <TabsTrigger value="completed" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+            Завершено ({completedOrders.length})
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="inbox" className="space-y-4">
+        <TabsContent value="inbox" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {inboxOrders.length === 0 ? (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                <p>Нет новых заказов в ленте</p>
-              </CardContent>
-            </Card>
+            <EmptyState message="Нет новых заказов в ленте" />
           ) : (
             inboxOrders.map((order) => (
               <OrderCard 
@@ -97,45 +133,40 @@ export default function DesignerDashboard() {
                 type="inbox"
                 onAccept={() => handleUpdateStatus(order.id, 'processing')}
                 onReject={() => handleUpdateStatus(order.id, 'cancelled')}
-                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+                onView={() => setSelectedOrder(order)}
+                onPreview={setPreviewImage}
               />
             ))
           )}
         </TabsContent>
 
-        <TabsContent value="active" className="space-y-4">
+        <TabsContent value="active" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {activeOrders.length === 0 ? (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                <p>Нет активных заказов в работе</p>
-              </CardContent>
-            </Card>
+            <EmptyState message="Нет активных заказов в работе" />
           ) : (
             activeOrders.map((order) => (
               <OrderCard 
                 key={order.id} 
                 order={order} 
                 type="active"
-                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+                onView={() => setSelectedOrder(order)}
+                onPreview={setPreviewImage}
+                onComplete={() => handleUpdateStatus(order.id, 'design_ready')}
               />
             ))
           )}
         </TabsContent>
 
-        <TabsContent value="completed" className="space-y-4">
+        <TabsContent value="completed" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {completedOrders.length === 0 ? (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                <p>Нет завершенных заказов</p>
-              </CardContent>
-            </Card>
+            <EmptyState message="Нет завершенных заказов" />
           ) : (
             completedOrders.map((order) => (
               <OrderCard 
                 key={order.id} 
                 order={order} 
                 type="completed"
-                onClick={() => setLocation(`/orders?id=${order.id}`)} 
+                onView={() => setSelectedOrder(order)}
                 onPreview={setPreviewImage}
               />
             ))
@@ -143,9 +174,10 @@ export default function DesignerDashboard() {
         </TabsContent>
       </Tabs>
 
+      {/* Full-screen Image Preview */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
         <DialogContent className="max-w-5xl p-0 overflow-hidden bg-black/95 border-0">
-          <div className="relative w-full h-[80vh] flex items-center justify-center">
+          <div className="relative w-full h-[85vh] flex items-center justify-center">
             {previewImage && (
               <img 
                 src={previewImage} 
@@ -164,99 +196,197 @@ export default function DesignerDashboard() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Order Details Modal */}
+      <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 border-none shadow-2xl">
+          {selectedOrder && (
+            <div className="flex flex-col h-full">
+              <DialogHeader className="p-8 pb-4 bg-primary text-primary-foreground">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <DialogTitle className="text-2xl font-display font-bold mb-1">Заказ #{selectedOrder.id}</DialogTitle>
+                    <DialogDescription className="text-primary-foreground/80 flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      {format(new Date(selectedOrder.createdAt), "d MMMM yyyy, HH:mm", { locale: ru })}
+                    </DialogDescription>
+                  </div>
+                  <Badge variant="outline" className="bg-white/20 text-white border-white/30 px-3 py-1">
+                    {statusLabels[selectedOrder.status]}
+                  </Badge>
+                </div>
+              </DialogHeader>
+
+              <div className="p-8 space-y-8">
+                <section className="space-y-4">
+                  <h3 className="font-bold text-lg flex items-center gap-2">
+                    <User className="w-5 h-5 text-primary" /> Информация о заказчике
+                  </h3>
+                  <div className="bg-muted/50 p-4 rounded-xl border grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Бизнес</p>
+                      <p className="font-medium">{selectedOrder.buyer.businessName}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Контактное лицо</p>
+                      <p className="font-medium">{selectedOrder.buyer.user.firstName} {selectedOrder.buyer.user.lastName}</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="space-y-4">
+                  <h3 className="font-bold text-lg flex items-center gap-2">
+                    <Package className="w-5 h-5 text-primary" /> Позиции заказа
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedOrder.items.map((item: any, i: number) => (
+                      <div key={i} className="bg-white p-4 rounded-xl border shadow-sm space-y-4">
+                        <div className="flex justify-between items-center">
+                          <p className="font-bold text-lg">{item.product.name}</p>
+                          <Badge variant="secondary" className="text-sm px-3">{item.quantity} шт.</Badge>
+                        </div>
+                        
+                        {item.metadata?.notes && (
+                          <div className="bg-amber-50 border-l-4 border-amber-400 p-3 rounded text-sm italic">
+                            <p className="font-bold text-amber-900 not-italic mb-1 flex items-center gap-2">
+                              <Info className="w-4 h-4" /> Техзадание:
+                            </p>
+                            {item.metadata.notes}
+                          </div>
+                        )}
+
+                        {item.metadata?.photos && item.metadata.photos.length > 0 && (
+                          <div className="grid grid-cols-4 gap-3">
+                            {item.metadata.photos.map((photo: string, idx: number) => (
+                              <div key={idx} className="aspect-square rounded-lg border overflow-hidden cursor-zoom-in relative group" onClick={() => setPreviewImage(photo)}>
+                                <img src={photo} className="w-full h-full object-cover transition-transform group-hover:scale-110" alt="ref" />
+                                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                  <ImageIcon className="text-white w-6 h-6" />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <DialogFooter className="p-8 pt-4 border-t bg-muted/20">
+                <div className="flex gap-3 w-full">
+                  <Button variant="outline" className="flex-1 h-12 gap-2" onClick={() => setLocation(`/orders?id=${selectedOrder.id}`)}>
+                    <MessageSquare className="w-5 h-5" /> Перейти в чат
+                  </Button>
+                  {selectedOrder.status === 'confirmed' && (
+                    <Button className="flex-1 h-12 bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'processing')}>
+                      <Check className="w-5 h-5 mr-2" /> Принять в работу
+                    </Button>
+                  )}
+                  {selectedOrder.status === 'processing' && (
+                    <Button className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'design_ready')}>
+                      <Upload className="w-5 h-5 mr-2" /> Загрузить макет
+                    </Button>
+                  )}
+                </div>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function OrderCard({ order, type, onAccept, onReject, onClick, onPreview }: { order: any; type: 'inbox' | 'active' | 'completed'; onAccept?: () => void; onReject?: () => void; onClick: () => void; onPreview: (url: string) => void }) {
-  const statusLabels: Record<string, string> = {
-    new: "Новый",
-    confirmed: "Подтвержден",
-    processing: "В обработке",
-    design_ready: "Макет готов",
-    pending_approval: "Ожидает одобрения",
-    design_approved: "Макет одобрен",
-    completed: "Завершен",
-  };
-
+function OrderCard({ order, type, onAccept, onReject, onView, onPreview, onComplete }: any) {
   const metadata = order.items[0]?.metadata;
 
   return (
-    <Card className="hover-elevate">
-      <CardContent className="p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold shrink-0">
-              #{order.id}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold truncate">{order.items[0]?.product.name || "Заказ"}</h3>
-                <Badge variant="outline">{statusLabels[order.status] || order.status}</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground mt-1 truncate">
-                Бизнес: {order.buyer.businessName}
-              </p>
-            </div>
+    <Card className="hover-elevate overflow-hidden border-none shadow-sm transition-all group flex flex-col h-full bg-white">
+      <div className="h-2 bg-primary/20 group-hover:bg-primary transition-colors" />
+      <CardContent className="p-6 flex-1 flex flex-col space-y-4">
+        <div className="flex justify-between items-start">
+          <div className="space-y-1">
+            <h3 className="font-display font-bold text-xl group-hover:text-primary transition-colors">
+              Заказ #{order.id}
+            </h3>
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+              {order.buyer.businessName}
+            </p>
           </div>
-
-          <div className="flex items-center justify-between md:flex-col md:items-end gap-2">
-            <div className="font-bold text-lg whitespace-nowrap">{Number(order.totalAmount).toLocaleString()} ₽</div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
-              <Clock className="h-3 w-3" />
-              {new Date(order.createdAt).toLocaleDateString('ru-RU')}
-            </div>
-          </div>
+          <Badge variant="outline" className="bg-muted text-[10px] uppercase font-bold tracking-tighter">
+            {statusLabels[order.status]}
+          </Badge>
         </div>
 
-        {metadata?.notes && (
-          <div className="mt-4 p-3 bg-muted rounded-md text-sm border-l-4 border-primary">
-            <p className="font-semibold mb-1">Техзадание:</p>
-            <p className="text-muted-foreground italic">{metadata.notes}</p>
-          </div>
-        )}
+        <div className="flex-1">
+          {metadata?.notes && (
+            <div className="p-3 bg-muted/50 rounded-xl text-sm italic text-muted-foreground line-clamp-3 mb-4">
+              {metadata.notes}
+            </div>
+          )}
 
-        {metadata?.photos && metadata.photos.length > 0 && (
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-            {metadata.photos.map((photo: string, i: number) => (
-              <img 
-                key={i} 
-                src={photo} 
-                alt="Reference" 
-                className="h-16 w-16 object-cover rounded-md border cursor-zoom-in hover:opacity-80 transition-opacity"
-                onClick={() => onPreview(photo)}
-              />
-            ))}
-          </div>
-        )}
+          {metadata?.photos && metadata.photos.length > 0 && (
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              {metadata.photos.map((photo: string, i: number) => (
+                <div key={i} className="h-14 w-14 rounded-lg border overflow-hidden shrink-0 cursor-zoom-in relative group/img" onClick={() => onPreview(photo)}>
+                  <img src={photo} alt="Ref" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity">
+                    <Eye className="text-white w-4 h-4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="pt-4 border-t flex flex-wrap gap-2">
           {type === 'inbox' && (
             <>
-              <Button size="sm" onClick={onAccept} className="bg-green-600 hover:bg-green-700 text-white">
-                <Check className="h-4 w-4 mr-2" />
-                Принять
+              <Button size="sm" onClick={onAccept} className="bg-green-600 hover:bg-green-700 text-white shadow-sm flex-1">
+                <Check className="h-4 w-4 mr-2" /> Принять
               </Button>
-              <Button size="sm" variant="destructive" onClick={onReject}>
-                <X className="h-4 w-4 mr-2" />
-                Отказаться
+              <Button size="sm" variant="ghost" onClick={onReject} className="text-destructive hover:bg-destructive/10">
+                <X className="h-4 w-4" />
               </Button>
             </>
           )}
           
-          {type === 'active' && (
-            <Button size="sm" onClick={onClick} className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Upload className="h-4 w-4 mr-2" />
-              Загрузить эскиз
+          {type === 'active' && order.status === 'processing' && (
+            <Button size="sm" onClick={onComplete} className="bg-blue-600 hover:bg-blue-700 text-white flex-1 shadow-sm">
+              <Upload className="h-4 w-4 mr-2" /> Готово
             </Button>
           )}
 
-          <Button size="sm" variant="outline" onClick={onClick}>
-            <Eye className="h-4 w-4 mr-2" />
-            Подробнее
+          <Button size="sm" variant="outline" onClick={onView} className="flex-1 border-muted hover:bg-muted/50">
+            <ExternalLink className="h-4 w-4 mr-2" /> Детали
           </Button>
         </div>
       </CardContent>
     </Card>
   );
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="col-span-full py-20 bg-white rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-muted-foreground">
+      <Package className="w-12 h-12 mb-4 opacity-20" />
+      <p className="text-lg font-medium">{message}</p>
+    </div>
+  );
+}
+
+const statusLabels: Record<string, string> = {
+  new: "Новый",
+  confirmed: "Подтвержден",
+  processing: "В работе",
+  design_ready: "Макет готов",
+  pending_approval: "На согласовании",
+  design_approved: "Одобрено",
+  completed: "Завершен",
+  cancelled: "Отменен",
+};
+
+function Info(props: any) {
+  return <ImageIcon {...props} />;
 }
