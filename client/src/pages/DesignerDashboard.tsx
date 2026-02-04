@@ -229,7 +229,7 @@ export default function DesignerDashboard() {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Контактное лицо</p>
-                      <p className="font-medium">{selectedOrder.buyer.user.firstName} {selectedOrder.buyer.user.lastName}</p>
+                      <p className="font-medium">{selectedOrder.buyer.firstName} {selectedOrder.buyer.lastName}</p>
                     </div>
                   </div>
                 </section>
@@ -249,7 +249,7 @@ export default function DesignerDashboard() {
                         {item.metadata?.notes && (
                           <div className="bg-amber-50 border-l-4 border-amber-400 p-3 rounded text-sm italic">
                             <p className="font-bold text-amber-900 not-italic mb-1 flex items-center gap-2">
-                              <CustomInfoIcon className="w-4 h-4" /> Техзадание:
+                              <ImageIcon className="w-4 h-4" /> Техзадание:
                             </p>
                             {item.metadata.notes}
                           </div>
@@ -370,7 +370,7 @@ function OrderCard({ order, type, onAccept, onReject, onView, onPreview, onCompl
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="col-span-full py-20 bg-white rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-muted-foreground">
-      <Package className="w-12 h-12 mb-4 opacity-20" />
+      <AlertCircle className="w-12 h-12 mb-4 opacity-20" />
       <p className="text-lg font-medium">{message}</p>
     </div>
   );
@@ -387,6 +387,3 @@ const statusLabels: Record<string, string> = {
   cancelled: "Отменен",
 };
 
-function CustomInfoIcon(props: any) {
-  return <ImageIcon {...props} />;
-}
