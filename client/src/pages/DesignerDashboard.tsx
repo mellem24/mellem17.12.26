@@ -5,12 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon, MessageSquare, User, Calendar, ExternalLink } from "lucide-react";
+import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon, MessageSquare, User, Calendar, ExternalLink, Package, Info } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
@@ -249,7 +249,7 @@ export default function DesignerDashboard() {
                         {item.metadata?.notes && (
                           <div className="bg-amber-50 border-l-4 border-amber-400 p-3 rounded text-sm italic">
                             <p className="font-bold text-amber-900 not-italic mb-1 flex items-center gap-2">
-                              <Info className="w-4 h-4" /> Техзадание:
+                              <CustomInfoIcon className="w-4 h-4" /> Техзадание:
                             </p>
                             {item.metadata.notes}
                           </div>
@@ -387,6 +387,6 @@ const statusLabels: Record<string, string> = {
   cancelled: "Отменен",
 };
 
-function Info(props: any) {
+function CustomInfoIcon(props: any) {
   return <ImageIcon {...props} />;
 }
