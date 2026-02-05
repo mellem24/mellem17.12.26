@@ -211,9 +211,6 @@ export default function DesignerDashboard() {
                       {format(new Date(selectedOrder.createdAt), "d MMMM yyyy, HH:mm", { locale: ru })}
                     </DialogDescription>
                   </div>
-                  <Badge variant="outline" className="bg-white/20 text-white border-white/30 px-3 py-1">
-                    {statusLabels[selectedOrder.status]}
-                  </Badge>
                 </div>
               </DialogHeader>
 
@@ -314,9 +311,6 @@ function OrderCard({ order, type, onAccept, onReject, onView, onPreview, onCompl
               {order.buyer.businessName}
             </p>
           </div>
-          <Badge variant="outline" className="bg-muted text-[10px] uppercase font-bold tracking-tighter">
-            {statusLabels[order.status]}
-          </Badge>
         </div>
 
         <div className="flex-1">
