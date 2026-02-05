@@ -47,7 +47,7 @@ export default function Layout({ children, showNavbar = true }: { children: Reac
       label: "Мои заказы", 
       href: "/orders", 
       icon: ShoppingBag,
-      show: profile?.role === "buyer" || profile?.role === "supplier"
+      show: profile?.role === "buyer" || profile?.role === "supplier" || profile?.role === "designer"
     },
     { 
       label: "Профили", 
