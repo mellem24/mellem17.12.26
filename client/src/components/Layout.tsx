@@ -86,7 +86,7 @@ export default function Layout({ children, showNavbar = true }: { children: Reac
           <div className="h-14 flex items-center px-4 mb-6">
             <span className="font-display font-extrabold text-2xl text-primary tracking-tight">Mellem</span>
             <span className="ml-2 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium uppercase">
-              {profile?.role === 'admin' ? 'Админ' : profile?.role === 'supplier' ? 'Поставщик' : 'Покупатель'}
+              {profile?.role === 'admin' ? 'Админ' : profile?.role === 'supplier' ? 'Поставщик' : profile?.role === 'designer' ? 'Дизайнер' : 'Покупатель'}
             </span>
           </div>
 
