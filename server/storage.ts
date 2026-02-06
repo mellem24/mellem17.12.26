@@ -14,6 +14,7 @@ export interface IStorage {
   getProfile(userId: string): Promise<Profile | undefined>;
   getProfileById(id: number): Promise<Profile | undefined>;
   createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(id: number, updates: Partial<InsertProfile>): Promise<Profile>;
   updateProfileStatus(id: number, status: "pending" | "approved" | "rejected"): Promise<Profile>;
   getAllProfiles(): Promise<(Profile & { user: any })[]>; // Admin
 
@@ -53,6 +54,11 @@ export class DatabaseStorage implements IStorage {
   async createProfile(profile: InsertProfile): Promise<Profile> {
     const [newProfile] = await db.insert(profiles).values(profile).returning();
     return newProfile;
+  }
+
+  async updateProfile(id: number, updates: Partial<InsertProfile>): Promise<Profile> {
+    const [updated] = await db.update(profiles).set(updates).where(eq(profiles.id, id)).returning();
+    return updated;
   }
 
   async updateProfileStatus(id: number, status: "pending" | "approved" | "rejected"): Promise<Profile> {

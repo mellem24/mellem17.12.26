@@ -31,6 +31,20 @@ export async function registerRoutes(
     res.json(profile);
   });
 
+  app.patch(api.profiles.current.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const input = insertProfileSchema.partial().parse(req.body);
+      const profile = await storage.getProfile(userId);
+      if (!profile) return res.status(404).json({ message: "Profile not found" });
+      
+      const updated = await storage.updateProfile(profile.id, input);
+      res.json(updated);
+    } catch (err) {
+      handleError(err, res);
+    }
+  });
+
   app.post(api.profiles.create.path, isAuthenticated, async (req: any, res) => {
     try {
       const input = api.profiles.create.input.parse(req.body);

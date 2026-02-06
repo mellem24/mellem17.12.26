@@ -51,6 +51,25 @@ export function useProfiles() {
   });
 }
 
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: z.infer<typeof insertProfileSchema>) => {
+      const res = await fetch(api.profiles.current.path, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update profile");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.profiles.current.path] });
+    },
+  });
+}
+
 export function useUpdateProfileStatus() {
   const queryClient = useQueryClient();
   return useMutation({
