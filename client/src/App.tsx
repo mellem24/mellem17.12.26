@@ -16,6 +16,7 @@ import ProductManagement from "@/pages/ProductManagement";
 import Cart from "@/pages/Cart";
 import Orders from "@/pages/Orders";
 import AdminProfiles from "@/pages/AdminProfiles";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 
 import DesignerDashboard from "@/pages/DesignerDashboard";
@@ -96,6 +97,7 @@ function Router() {
         <Route path="/products" component={() => <ProtectedRoute component={ProductManagement} allowedRoles={['supplier']} />} />
         
         <Route path="/orders" component={() => <ProtectedRoute component={Orders} />} />
+        <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
         
         <Route path="/admin/profiles" component={() => <ProtectedRoute component={AdminProfiles} allowedRoles={['admin']} />} />
         <Route path="/admin/orders" component={() => <ProtectedRoute component={Orders} allowedRoles={['admin']} />} />
