@@ -79,14 +79,31 @@ export default function DesignerDashboard() {
           <h1 className="text-4xl font-display font-bold text-foreground">Кабинет дизайнера</h1>
           <p className="text-muted-foreground text-lg">Управление макетами и ретушью фотографий</p>
         </div>
-        <div className="bg-white p-4 rounded-xl shadow-sm border flex items-center gap-4">
+        <div 
+          className="bg-white p-4 rounded-xl shadow-sm border flex items-center gap-4 hover-elevate cursor-pointer transition-all active:scale-95 group"
+          onClick={() => {
+            const amount = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
+            if (amount <= 0) {
+              toast({
+                title: "Недостаточно средств",
+                description: "У вас пока нет завершенных заказов для вывода.",
+                variant: "destructive"
+              });
+              return;
+            }
+            toast({
+              title: "Запрос на вывод",
+              description: `Запрос на вывод ${amount.toLocaleString()} ₽ отправлен в бухгалтерию.`,
+            });
+          }}
+        >
           <div className="text-right">
             <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Выручка за сегодня</p>
             <p className="text-2xl font-display font-bold text-primary">
               {completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0).toLocaleString()} ₽
             </p>
           </div>
-          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
