@@ -384,20 +384,44 @@ export default function DesignerDashboard() {
               </div>
 
               <DialogFooter className="p-8 pt-4 border-t bg-muted/20">
-                <div className="flex gap-3 w-full">
-                  <Button variant="outline" className="flex-1 h-12 gap-2" onClick={() => setLocation(`/orders?id=${selectedOrder.id}`)}>
-                    <MessageSquare className="w-5 h-5" /> Перейти в чат
-                  </Button>
-                  {selectedOrder.status === 'confirmed' && (
-                    <Button className="flex-1 h-12 bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'processing')}>
-                      <Check className="w-5 h-5 mr-2" /> Принять в работу
+                <div className="flex flex-col gap-3 w-full">
+                  <div className="flex gap-3 w-full">
+                    {selectedOrder.items[0]?.metadata?.photos && selectedOrder.items[0].metadata.photos.length > 0 && (
+                      <Button 
+                        variant="secondary" 
+                        className="flex-1 h-12 gap-2"
+                        onClick={() => {
+                          selectedOrder.items[0].metadata.photos.forEach((url: string, index: number) => {
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `order-${selectedOrder.id}-photo-${index + 1}.png`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                          });
+                          toast({ title: "Скачивание началось", description: `Загрузка ${selectedOrder.items[0].metadata.photos.length} фото.` });
+                        }}
+                      >
+                        <ImageIcon className="w-5 h-5" /> Скачать фото
+                      </Button>
+                    )}
+                    <Button variant="outline" className="flex-1 h-12 gap-2" onClick={() => setLocation(`/orders?id=${selectedOrder.id}`)}>
+                      <MessageSquare className="w-5 h-5" /> Перейти в чат
                     </Button>
-                  )}
-                  {selectedOrder.status === 'processing' && (
-                    <Button className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'design_ready')}>
-                      <Upload className="w-5 h-5 mr-2" /> Загрузить макет
-                    </Button>
-                  )}
+                  </div>
+                  
+                  <div className="flex gap-3 w-full">
+                    {selectedOrder.status === 'confirmed' && (
+                      <Button className="flex-1 h-12 bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'processing')}>
+                        <Check className="w-5 h-5 mr-2" /> Принять в работу
+                      </Button>
+                    )}
+                    {selectedOrder.status === 'processing' && (
+                      <Button className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200" onClick={() => handleUpdateStatus(selectedOrder.id, 'design_ready')}>
+                        <Upload className="w-5 h-5 mr-2" /> Загрузить макет
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </DialogFooter>
             </div>
