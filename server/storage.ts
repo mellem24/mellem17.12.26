@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  profiles, products, categories, orders, orderItems, orderMessages,
+  profiles, products, categories, orders, orderItems, orderMessages, withdrawals,
   type InsertProfile, type Profile,
   type InsertProduct, type Product,
   type InsertOrderItem, type Order,
@@ -37,6 +37,10 @@ export interface IStorage {
   updateOrderStatus(id: number, status: string): Promise<Order>;
   approveDesign(id: number): Promise<Order>;
   getSupplierStats(supplierId: string): Promise<any>;
+  
+  // Withdrawals
+  getWithdrawals(userId: string): Promise<any[]>;
+  createWithdrawal(userId: string, amount: number): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -457,6 +461,19 @@ export class DatabaseStorage implements IStorage {
       dailyStats,
       recentActivity
     };
+  }
+
+  async getWithdrawals(userId: string) {
+    return await db.select().from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt));
+  }
+
+  async createWithdrawal(userId: string, amount: number) {
+    const [newWithdrawal] = await db.insert(withdrawals).values({
+      userId,
+      amount: amount.toFixed(2),
+      status: "pending"
+    }).returning();
+    return newWithdrawal;
   }
 }
 

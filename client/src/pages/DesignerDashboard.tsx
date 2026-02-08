@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon, MessageSquare, User, Calendar, ExternalLink, Package, Info } from "lucide-react";
+import { Loader2, Clock, CheckCircle2, PlayCircle, AlertCircle, Eye, Check, X, Upload, Image as ImageIcon, MessageSquare, User, Calendar, ExternalLink, Package, Info, History, DollarSign, ArrowUpRight } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -13,6 +13,8 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { api } from "@shared/routes";
 
 export default function DesignerDashboard() {
   const { data: orders, isLoading } = useOrders();
@@ -20,7 +22,32 @@ export default function DesignerDashboard() {
   const { toast } = useToast();
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [showWithdrawalDialog, setShowWithdrawalDialog] = useState(false);
   const { mutate: updateStatus } = useUpdateOrderStatus();
+
+  const { data: withdrawalsHistory, isLoading: loadingWithdrawals } = useQuery({
+    queryKey: [api.withdrawals.list.path],
+    queryFn: async () => {
+      const res = await fetch(api.withdrawals.list.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch withdrawals");
+      return res.json();
+    }
+  });
+
+  const { mutate: requestWithdrawal, isPending: requestingWithdrawal } = useMutation({
+    mutationFn: async (amount: number) => {
+      const res = await apiRequest("POST", api.withdrawals.create.path, { amount });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.withdrawals.list.path] });
+      toast({ title: "Запрос отправлен", description: "Ваша заявка на вывод средств принята в обработку." });
+      setShowWithdrawalDialog(false);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Ошибка", description: err.message, variant: "destructive" });
+    }
+  });
 
   if (isLoading) {
     return (
@@ -81,33 +108,103 @@ export default function DesignerDashboard() {
         </div>
         <div 
           className="bg-white p-4 rounded-xl shadow-sm border flex items-center gap-4 hover-elevate cursor-pointer transition-all active:scale-95 group"
-          onClick={() => {
-            const amount = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
-            if (amount <= 0) {
-              toast({
-                title: "Недостаточно средств",
-                description: "У вас пока нет завершенных заказов для вывода.",
-                variant: "destructive"
-              });
-              return;
-            }
-            toast({
-              title: "Запрос на вывод",
-              description: `Запрос на вывод ${amount.toLocaleString()} ₽ отправлен в бухгалтерию.`,
-            });
-          }}
+          onClick={() => setShowWithdrawalDialog(true)}
         >
           <div className="text-right">
-            <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Выручка за сегодня</p>
+            <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Баланс / Выплаты</p>
             <p className="text-2xl font-display font-bold text-primary">
               {completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0).toLocaleString()} ₽
             </p>
           </div>
           <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-            <CheckCircle2 className="w-6 h-6" />
+            <DollarSign className="w-6 h-6" />
           </div>
         </div>
       </div>
+
+      {/* Withdrawal Management Dialog */}
+      <Dialog open={showWithdrawalDialog} onOpenChange={setShowWithdrawalDialog}>
+        <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
+          <div className="bg-primary p-6 text-primary-foreground">
+            <DialogTitle className="text-2xl font-display font-bold flex items-center gap-2">
+              <DollarSign className="w-6 h-6" /> Управление выплатами
+            </DialogTitle>
+            <DialogDescription className="text-primary-foreground/80">
+              Просмотр истории и запрос вывода средств
+            </DialogDescription>
+          </div>
+          
+          <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+            <div className="bg-muted/50 p-6 rounded-2xl border flex justify-between items-center shadow-inner">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-1">Доступно к выводу</p>
+                <h2 className="text-4xl font-display font-bold text-primary">
+                  {completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0).toLocaleString()} ₽
+                </h2>
+              </div>
+              <Button 
+                onClick={() => {
+                  const amount = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
+                  if (amount > 0) requestWithdrawal(amount);
+                }}
+                disabled={completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0) <= 0 || requestingWithdrawal}
+                className="h-14 px-8 rounded-xl shadow-lg shadow-primary/20 gap-2 text-lg"
+              >
+                {requestingWithdrawal ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowUpRight className="w-5 h-5" />}
+                Вывести всё
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold flex items-center gap-2 px-1">
+                <History className="w-5 h-5 text-primary" /> История запросов
+              </h3>
+              
+              <div className="space-y-2">
+                {loadingWithdrawals ? (
+                  <div className="flex justify-center p-8"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+                ) : !withdrawalsHistory || withdrawalsHistory.length === 0 ? (
+                  <div className="text-center py-12 bg-muted/20 rounded-xl border border-dashed">
+                    <p className="text-muted-foreground">История выплат пуста</p>
+                  </div>
+                ) : (
+                  withdrawalsHistory.map((w: any) => (
+                    <div key={w.id} className="flex items-center justify-between p-4 bg-white rounded-xl border shadow-sm hover:shadow-md transition-all">
+                      <div className="flex items-center gap-4">
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
+                          w.status === 'completed' ? 'bg-green-100 text-green-600' : 
+                          w.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'
+                        }`}>
+                          {w.status === 'completed' ? <CheckCircle2 className="w-5 h-5" /> : 
+                           w.status === 'rejected' ? <X className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
+                        </div>
+                        <div>
+                          <p className="font-bold text-lg">{Number(w.amount).toLocaleString()} ₽</p>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(w.createdAt), "d MMMM yyyy, HH:mm", { locale: ru })}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant={
+                        w.status === 'completed' ? 'default' : 
+                        w.status === 'rejected' ? 'destructive' : 'outline'
+                      } className="rounded-full px-4 py-1">
+                        {w.status === 'completed' ? 'Выплачено' : 
+                         w.status === 'rejected' ? 'Отклонено' : 'В обработке'}
+                      </Badge>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="p-4 bg-muted/10 border-t">
+            <Button variant="ghost" onClick={() => setShowWithdrawalDialog(false)} className="w-full">
+              Закрыть
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid gap-6 md:grid-cols-3">
         {stats.map((stat) => (

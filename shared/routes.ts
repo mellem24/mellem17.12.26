@@ -63,6 +63,24 @@ export const api = {
       },
     }
   },
+  withdrawals: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/withdrawals',
+      responses: {
+        200: z.array(z.any()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/withdrawals',
+      input: z.object({ amount: z.number() }),
+      responses: {
+        201: z.any(),
+        400: errorSchemas.validation,
+      },
+    },
+  },
   categories: {
     list: {
       method: 'GET' as const,
@@ -203,6 +221,24 @@ export const api = {
           })),
         }),
         403: errorSchemas.forbidden,
+      },
+    },
+    withdrawals: {
+      list: {
+        method: 'GET' as const,
+        path: '/api/withdrawals',
+        responses: {
+          200: z.array(z.any()),
+        },
+      },
+      create: {
+        method: 'POST' as const,
+        path: '/api/withdrawals',
+        input: z.object({ amount: z.number() }),
+        responses: {
+          201: z.any(),
+          400: errorSchemas.validation,
+        },
       },
     },
   },

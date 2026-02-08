@@ -256,6 +256,25 @@ export async function registerRoutes(
     }
   });
 
+  // === Withdrawals ===
+  app.get(api.withdrawals.list.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const history = await storage.getWithdrawals(userId);
+    res.json(history);
+  });
+
+  app.post(api.withdrawals.create.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount } = api.withdrawals.create.input.parse(req.body);
+      const userId = req.user.claims.sub;
+      
+      const withdrawal = await storage.createWithdrawal(userId, amount);
+      res.status(201).json(withdrawal);
+    } catch (err) {
+      handleError(err, res);
+    }
+  });
+
   // Seed Data
   seedDatabase().then(() => {
     storage.seedProducts().catch(console.error);
