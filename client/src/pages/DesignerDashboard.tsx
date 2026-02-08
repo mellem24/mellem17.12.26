@@ -206,86 +206,85 @@ export default function DesignerDashboard() {
         </DialogContent>
       </Dialog>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {stats.map((stat) => (
-          <Card key={stat.title} className="hover-elevate transition-all border-none shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{stat.title}</CardTitle>
-              <div className={`p-2 rounded-lg ${stat.color.replace('text-', 'bg-').replace('500', '100')}`}>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-display font-bold">{stat.count}</div>
-              <p className="text-xs text-muted-foreground mt-1">{stat.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
       <Tabs defaultValue="inbox" className="space-y-6">
-        <TabsList className="bg-white p-1 rounded-xl shadow-sm border h-12">
-          <TabsTrigger value="inbox" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
-            Лента ({inboxOrders.length})
-          </TabsTrigger>
-          <TabsTrigger value="active" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
-            В работе ({activeOrders.length})
-          </TabsTrigger>
-          <TabsTrigger value="completed" className="rounded-lg px-6 data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
-            Завершено ({completedOrders.length})
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <TabsList className="bg-white p-1 rounded-xl shadow-sm border h-auto flex flex-col md:w-64 w-full shrink-0">
+            <TabsTrigger value="inbox" className="rounded-lg px-6 py-3 w-full justify-start data-[state=active]:bg-primary data-[state=active]:text-white transition-all gap-3">
+              <AlertCircle className="w-4 h-4" />
+              <div className="flex flex-col items-start">
+                <span className="font-bold">Лента</span>
+                <span className="text-[10px] opacity-70 uppercase tracking-wider">{inboxOrders.length} новых</span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger value="active" className="rounded-lg px-6 py-3 w-full justify-start data-[state=active]:bg-primary data-[state=active]:text-white transition-all gap-3">
+              <PlayCircle className="w-4 h-4" />
+              <div className="flex flex-col items-start">
+                <span className="font-bold">В работе</span>
+                <span className="text-[10px] opacity-70 uppercase tracking-wider">{activeOrders.length} заказов</span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger value="completed" className="rounded-lg px-6 py-3 w-full justify-start data-[state=active]:bg-primary data-[state=active]:text-white transition-all gap-3">
+              <CheckCircle2 className="w-4 h-4" />
+              <div className="flex flex-col items-start">
+                <span className="font-bold">Завершено</span>
+                <span className="text-[10px] opacity-70 uppercase tracking-wider">{completedOrders.length} макетов</span>
+              </div>
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="inbox" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {inboxOrders.length === 0 ? (
-            <EmptyState message="Нет новых заказов в ленте" />
-          ) : (
-            inboxOrders.map((order) => (
-              <OrderCard 
-                key={order.id} 
-                order={order} 
-                type="inbox"
-                onAccept={() => handleUpdateStatus(order.id, 'processing')}
-                onReject={() => handleUpdateStatus(order.id, 'cancelled')}
-                onView={() => setSelectedOrder(order)}
-                onPreview={setPreviewImage}
-              />
-            ))
-          )}
-        </TabsContent>
+          <div className="flex-1 w-full min-w-0">
+            <TabsContent value="inbox" className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 mt-0">
+              {inboxOrders.length === 0 ? (
+                <EmptyState message="Нет новых заказов в ленте" />
+              ) : (
+                inboxOrders.map((order) => (
+                  <OrderCard 
+                    key={order.id} 
+                    order={order} 
+                    type="inbox"
+                    onAccept={() => handleUpdateStatus(order.id, 'processing')}
+                    onReject={() => handleUpdateStatus(order.id, 'cancelled')}
+                    onView={() => setSelectedOrder(order)}
+                    onPreview={setPreviewImage}
+                  />
+                ))
+              )}
+            </TabsContent>
 
-        <TabsContent value="active" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {activeOrders.length === 0 ? (
-            <EmptyState message="Нет активных заказов в работе" />
-          ) : (
-            activeOrders.map((order) => (
-              <OrderCard 
-                key={order.id} 
-                order={order} 
-                type="active"
-                onView={() => setSelectedOrder(order)}
-                onPreview={setPreviewImage}
-                onComplete={() => handleUpdateStatus(order.id, 'design_ready')}
-              />
-            ))
-          )}
-        </TabsContent>
+            <TabsContent value="active" className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 mt-0">
+              {activeOrders.length === 0 ? (
+                <EmptyState message="Нет активных заказов в работе" />
+              ) : (
+                activeOrders.map((order) => (
+                  <OrderCard 
+                    key={order.id} 
+                    order={order} 
+                    type="active"
+                    onView={() => setSelectedOrder(order)}
+                    onPreview={setPreviewImage}
+                    onComplete={() => handleUpdateStatus(order.id, 'design_ready')}
+                  />
+                ))
+              )}
+            </TabsContent>
 
-        <TabsContent value="completed" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {completedOrders.length === 0 ? (
-            <EmptyState message="Нет завершенных заказов" />
-          ) : (
-            completedOrders.map((order) => (
-              <OrderCard 
-                key={order.id} 
-                order={order} 
-                type="completed"
-                onView={() => setSelectedOrder(order)}
-                onPreview={setPreviewImage}
-              />
-            ))
-          )}
-        </TabsContent>
+            <TabsContent value="completed" className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 mt-0">
+              {completedOrders.length === 0 ? (
+                <EmptyState message="Нет завершенных заказов" />
+              ) : (
+                completedOrders.map((order) => (
+                  <OrderCard 
+                    key={order.id} 
+                    order={order} 
+                    type="completed"
+                    onView={() => setSelectedOrder(order)}
+                    onPreview={setPreviewImage}
+                  />
+                ))
+              )}
+            </TabsContent>
+          </div>
+        </div>
       </Tabs>
 
       {/* Full-screen Image Preview */}
