@@ -89,12 +89,14 @@ export default function Profile() {
   const completedOrders = orders?.filter(o => ['design_approved', 'completed'].includes(o.status)) || [];
   const balance = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
 
+  const showFinancials = profile?.role === 'designer' || profile?.role === 'supplier';
+
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-display font-bold">Личный кабинет</h1>
-          <p className="text-muted-foreground">Управляйте вашим профилем и финансами</p>
+          <p className="text-muted-foreground">Управляйте вашим профилем {showFinancials ? "и финансами" : ""}</p>
         </div>
         <Badge variant="outline" className="px-4 py-1 text-sm rounded-full bg-primary/5 text-primary border-primary/20">
           ID: {user?.id}
@@ -102,7 +104,7 @@ export default function Profile() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-8">
+        <div className={showFinancials ? "md:col-span-2 space-y-8" : "md:col-span-3 space-y-8"}>
           <Card className="border-none shadow-sm bg-white overflow-hidden">
             <CardHeader className="border-b bg-muted/30">
               <CardTitle className="text-lg flex items-center gap-2">
@@ -204,66 +206,68 @@ export default function Profile() {
           </Card>
         </div>
 
-        <div className="space-y-8">
-          <Card className="border-none shadow-lg bg-primary text-primary-foreground overflow-hidden">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider opacity-80 flex items-center gap-2">
-                <DollarSign className="w-4 h-4" /> Ваш баланс
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <div className="text-4xl font-display font-bold">
-                  {balance.toLocaleString()} ₽
+        {showFinancials && (
+          <div className="space-y-8">
+            <Card className="border-none shadow-lg bg-primary text-primary-foreground overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-bold uppercase tracking-wider opacity-80 flex items-center gap-2">
+                  <DollarSign className="w-4 h-4" /> Ваш баланс
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <div className="text-4xl font-display font-bold">
+                    {balance.toLocaleString()} ₽
+                  </div>
+                  <p className="text-xs opacity-70 mt-1">Доступно к выводу за выполненные заказы</p>
                 </div>
-                <p className="text-xs opacity-70 mt-1">Доступно к выводу за выполненные заказы</p>
-              </div>
-              <Button 
-                onClick={() => requestWithdrawal(balance)}
-                disabled={balance <= 0 || requestingWithdrawal}
-                className="w-full bg-white text-primary hover:bg-white/90 font-bold h-12 rounded-xl"
-              >
-                {requestingWithdrawal ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ArrowUpRight className="w-4 h-4 mr-2" />}
-                Вывести средства
-              </Button>
-            </CardContent>
-          </Card>
+                <Button 
+                  onClick={() => requestWithdrawal(balance)}
+                  disabled={balance <= 0 || requestingWithdrawal}
+                  className="w-full bg-white text-primary hover:bg-white/90 font-bold h-12 rounded-xl"
+                >
+                  {requestingWithdrawal ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ArrowUpRight className="w-4 h-4 mr-2" />}
+                  Вывести средства
+                </Button>
+              </CardContent>
+            </Card>
 
-          <Card className="border-none shadow-sm bg-white overflow-hidden">
-            <CardHeader className="border-b bg-muted/30 py-4 px-6">
-              <CardTitle className="text-base flex items-center gap-2">
-                <History className="w-4 h-4 text-primary" /> История выплат
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y max-h-[400px] overflow-y-auto">
-                {loadingWithdrawals ? (
-                  <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
-                ) : !withdrawalsHistory || withdrawalsHistory.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">История пуста</div>
-                ) : (
-                  withdrawalsHistory.map((w: any) => (
-                    <div key={w.id} className="p-4 flex items-center justify-between hover:bg-muted/5 transition-colors">
-                      <div className="space-y-1">
-                        <p className="font-bold text-sm">{Number(w.amount).toLocaleString()} ₽</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {format(new Date(w.createdAt), "d MMM, HH:mm", { locale: ru })}
-                        </p>
+            <Card className="border-none shadow-sm bg-white overflow-hidden">
+              <CardHeader className="border-b bg-muted/30 py-4 px-6">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <History className="w-4 h-4 text-primary" /> История выплат
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y max-h-[400px] overflow-y-auto">
+                  {loadingWithdrawals ? (
+                    <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+                  ) : !withdrawalsHistory || withdrawalsHistory.length === 0 ? (
+                    <div className="p-8 text-center text-sm text-muted-foreground">История пуста</div>
+                  ) : (
+                    withdrawalsHistory.map((w: any) => (
+                      <div key={w.id} className="p-4 flex items-center justify-between hover:bg-muted/5 transition-colors">
+                        <div className="space-y-1">
+                          <p className="font-bold text-sm">{Number(w.amount).toLocaleString()} ₽</p>
+                          <p className="text-[10px] text-muted-foreground">
+                            {format(new Date(w.createdAt), "d MMM, HH:mm", { locale: ru })}
+                          </p>
+                        </div>
+                        <div className={`h-6 w-6 rounded-full flex items-center justify-center ${
+                          w.status === 'completed' ? 'bg-green-100 text-green-600' : 
+                          w.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'
+                        }`}>
+                          {w.status === 'completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : 
+                           w.status === 'rejected' ? <X className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        </div>
                       </div>
-                      <div className={`h-6 w-6 rounded-full flex items-center justify-center ${
-                        w.status === 'completed' ? 'bg-green-100 text-green-600' : 
-                        w.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'
-                      }`}>
-                        {w.status === 'completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : 
-                         w.status === 'rejected' ? <X className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
