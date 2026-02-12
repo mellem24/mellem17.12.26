@@ -86,6 +86,9 @@ export default function Profile() {
     );
   }
 
+  const completedOrders = orders?.filter(o => ['design_approved', 'completed'].includes(o.status)) || [];
+  const balance = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
+
   const showWithdrawButton = profile?.role === 'designer' || profile?.role === 'supplier';
   const balanceLabel = profile?.role === 'buyer' ? "Ваш счет" : "Ваш баланс";
   const balanceDescription = profile?.role === 'buyer' 
