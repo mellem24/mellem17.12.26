@@ -94,10 +94,26 @@ export const withdrawals = pgTable("withdrawals", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const bookings = pgTable("bookings", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  date: text("date").notNull(), // YYYY-MM-DD
+  timeSlot: text("time_slot").notNull(), // HH:00
+  status: text("status", { enum: ["pending", "confirmed", "completed", "cancelled"] }).notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const profilesRelations = relations(profiles, ({ one }) => ({
   user: one(users, {
     fields: [profiles.userId],
+    references: [users.id],
+  }),
+}));
+
+export const bookingsRelations = relations(bookings, ({ one }) => ({
+  user: one(users, {
+    fields: [bookings.userId],
     references: [users.id],
   }),
 }));
@@ -163,9 +179,12 @@ export const insertCategorySchema = createInsertSchema(categories).omit({ id: tr
 export const insertProductSchema = createInsertSchema(products).omit({ id: true, supplierId: true, createdAt: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, buyerId: true, supplierId: true, createdAt: true, updatedAt: true, totalAmount: true }); // Total calc on backend
 export const insertOrderItemSchema = createInsertSchema(orderItems).omit({ id: true, orderId: true, priceAtTime: true });
+export const insertBookingSchema = createInsertSchema(bookings).omit({ id: true, userId: true, createdAt: true });
 
 export type Profile = typeof profiles.$inferSelect;
 export type InsertProfile = z.infer<typeof insertProfileSchema>;
+export type Booking = typeof bookings.$inferSelect;
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
 export type Category = typeof categories.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
