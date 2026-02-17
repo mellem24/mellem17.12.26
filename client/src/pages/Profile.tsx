@@ -3,19 +3,21 @@ import { useCurrentProfile, useUpdateProfile } from "@/hooks/use-profiles";
 import { useOrders } from "@/hooks/use-orders";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertProfileSchema, api } from "@shared/schema";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { insertProfileSchema } from "@shared/schema";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Building, Phone, MapPin, Save, DollarSign, History, ArrowUpRight, CheckCircle2, Clock, X } from "lucide-react";
+import { Loader2, User, Building, Phone, MapPin, Save, DollarSign, History, ArrowUpRight, CheckCircle2, Clock, X, PhoneCall } from "lucide-react";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
+import { BookingCalendar } from "@/components/BookingCalendar";
+import { useBookings } from "@/hooks/use-bookings";
 
 const profileSchema = insertProfileSchema.extend({
   firstName: z.string().min(1, "Имя обязательно"),
@@ -27,6 +29,7 @@ export default function Profile() {
   const { data: profile, isLoading: loadingProfile } = useCurrentProfile();
   const { data: orders } = useOrders();
   const { mutate: updateProfile, isPending: updatingProfile } = useUpdateProfile();
+  const { data: myBookings, isLoading: loadingBookings } = useBookings();
   const { toast } = useToast();
 
   const { data: withdrawalsHistory, isLoading: loadingWithdrawals } = useQuery({
@@ -89,9 +92,6 @@ export default function Profile() {
   const completedOrders = orders?.filter(o => ['design_approved', 'completed'].includes(o.status)) || [];
   const balance = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
 
-  const completedOrders = orders?.filter(o => ['design_approved', 'completed'].includes(o.status)) || [];
-  const balance = completedOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
-
   const showWithdrawButton = profile?.role === 'designer' || profile?.role === 'supplier';
   const balanceLabel = profile?.role === 'buyer' ? "Ваш счет" : "Ваш баланс";
   const balanceDescription = profile?.role === 'buyer' 
@@ -99,7 +99,7 @@ export default function Profile() {
     : "Доступно к выводу за выполненные заказы";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-8 p-4 md:p-8">
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-display font-bold">Личный кабинет</h1>
@@ -110,8 +110,10 @@ export default function Profile() {
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+          <BookingCalendar />
+
           <Card className="border-none shadow-sm bg-white overflow-hidden">
             <CardHeader className="border-b bg-muted/30">
               <CardTitle className="text-lg flex items-center gap-2">
@@ -250,11 +252,38 @@ export default function Profile() {
           <Card className="border-none shadow-sm bg-white overflow-hidden">
             <CardHeader className="border-b bg-muted/30 py-4 px-6">
               <CardTitle className="text-base flex items-center gap-2">
+                <PhoneCall className="w-4 h-4 text-primary" /> Предстоящие звонки
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y max-h-[300px] overflow-y-auto">
+                {loadingBookings ? (
+                  <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+                ) : !myBookings || myBookings.length === 0 ? (
+                  <div className="p-8 text-center text-sm text-muted-foreground">Нет запланированных звонков</div>
+                ) : (
+                  myBookings.map((b: any) => (
+                    <div key={b.id} className="p-4 space-y-1 hover:bg-muted/5 transition-colors">
+                      <div className="flex justify-between items-start">
+                        <p className="font-bold text-sm">{format(new Date(b.date), "d MMMM", { locale: ru })}</p>
+                        <Badge variant="outline" className="text-[10px]">{b.timeSlot}</Badge>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold">{b.status === 'confirmed' ? 'Подтвержден' : b.status}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-white overflow-hidden">
+            <CardHeader className="border-b bg-muted/30 py-4 px-6">
+              <CardTitle className="text-base flex items-center gap-2">
                 <History className="w-4 h-4 text-primary" /> {profile?.role === 'buyer' ? "История транзакций" : "История выплат"}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y max-h-[400px] overflow-y-auto">
+              <div className="divide-y max-h-[300px] overflow-y-auto">
                 {loadingWithdrawals ? (
                   <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
                 ) : !withdrawalsHistory || withdrawalsHistory.length === 0 ? (
