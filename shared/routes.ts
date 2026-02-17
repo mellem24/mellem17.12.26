@@ -2,11 +2,13 @@ import { z } from 'zod';
 import { 
   insertProfileSchema, 
   insertProductSchema, 
-  createOrderSchema, 
+  createOrderSchema,
+  insertBookingSchema,
   profiles, 
   products, 
   categories, 
-  orders 
+  orders,
+  bookings
 } from './schema';
 
 export const errorSchemas = {
@@ -44,7 +46,7 @@ export const api = {
         400: errorSchemas.validation,
       },
     },
-    updateStatus: { // Admin only
+    updateStatus: {
       method: 'PATCH' as const,
       path: '/api/profiles/:id/status',
       input: z.object({ status: z.enum(["pending", "approved", "rejected"]) }),
@@ -54,11 +56,11 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
-    list: { // Admin only
+    list: {
       method: 'GET' as const,
       path: '/api/profiles',
       responses: {
-        200: z.array(z.custom<typeof profiles.$inferSelect & { user: any }>()), // Include user info
+        200: z.array(z.custom<typeof profiles.$inferSelect & { user: any }>()),
         403: errorSchemas.forbidden,
       },
     }
@@ -81,6 +83,31 @@ export const api = {
       },
     },
   },
+  bookings: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/bookings',
+      responses: {
+        200: z.array(z.any()),
+      },
+    },
+    availability: {
+      method: 'GET' as const,
+      path: '/api/bookings/availability',
+      responses: {
+        200: z.array(z.string()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/bookings',
+      input: z.object({ date: z.string(), timeSlot: z.string() }),
+      responses: {
+        201: z.any(),
+        400: errorSchemas.validation,
+      },
+    },
+  },
   categories: {
     list: {
       method: 'GET' as const,
@@ -95,7 +122,7 @@ export const api = {
       method: 'GET' as const,
       path: '/api/products',
       input: z.object({
-        categoryId: z.string().optional(), // Query param passed as string
+        categoryId: z.string().optional(),
         supplierId: z.string().optional(),
         search: z.string().optional(),
       }).optional(),
@@ -221,24 +248,6 @@ export const api = {
           })),
         }),
         403: errorSchemas.forbidden,
-      },
-    },
-    withdrawals: {
-      list: {
-        method: 'GET' as const,
-        path: '/api/withdrawals',
-        responses: {
-          200: z.array(z.any()),
-        },
-      },
-      create: {
-        method: 'POST' as const,
-        path: '/api/withdrawals',
-        input: z.object({ amount: z.number() }),
-        responses: {
-          201: z.any(),
-          400: errorSchemas.validation,
-        },
       },
     },
   },
